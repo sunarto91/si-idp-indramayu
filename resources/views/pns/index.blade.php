@@ -131,6 +131,12 @@
                     </td>
 
                     <td>
+
+                        <a href="{{ route('pns.show', $pegawai) }}"
+                        class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-eye me-1"></i>
+                            Detail
+                        </a>
                         <a href="{{ route('pns.edit', $pegawai) }}"
                         class="btn btn-sm btn-warning">
                             <i class="bi bi-pencil-square me-1"></i>

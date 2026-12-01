@@ -167,4 +167,23 @@ public function update(Request $request, Pns $pn)
 }
 
 
+/**
+ * Menampilkan detail identitas dan riwayat PNS.
+ */
+public function show(Pns $pn): View
+{
+    // Muat seluruh riwayat jabatan dan pangkat.
+    $pn->load([
+        'riwayatJabatan.jabatan',
+        'riwayatJabatan.kelompokJabatan',
+        'riwayatJabatan.levelAsesmen',
+        'riwayatJabatan.opd',
+        'riwayatPangkat.pangkatGolongan',
+    ]);
+
+    return view('pns.show', [
+        'pegawai' => $pn,
+    ]);
+}
+
 }

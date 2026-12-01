@@ -103,6 +103,10 @@ Route::middleware(['auth', 'active.user'])->group(function () {
             Route::post('/pns', [PnsController::class, 'store'])
                 ->name('pns.store');
 
+            // Menampilkan Detail Profil dan Riwayat PNS.
+            Route::get('/pns/{pn}', [PnsController::class, 'show'])
+                ->name('pns.show');
+
             // 4. Menampilkan formulir edit identitas PNS
             Route::get('/pns/{pn}/edit', [PnsController::class, 'edit'])
                 ->name('pns.edit');
