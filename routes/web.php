@@ -6,6 +6,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OpdController;
 use App\Http\Controllers\OpdImportController;
 use App\Http\Controllers\OpdExportController;
+use App\Http\Controllers\PnsController;
 
 /*
 |--------------------------------------------------------------------------
@@ -78,6 +79,41 @@ Route::middleware(['auth', 'active.user'])->group(function () {
             Route::resource('opds', OpdController::class);
 
         });
+
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Master PNS — Super Admin dan Operator
+    |--------------------------------------------------------------------------
+    */
+
+    Route::middleware('role:super_admin,operator')
+        ->group(function () {
+
+            // 1. Menampilkan daftar PNS
+            Route::get('/pns', [PnsController::class, 'index'])
+                ->name('pns.index');
+
+            // 2. Menampilkan formulir tambah PNS
+            Route::get('/pns/create', [PnsController::class, 'create'])
+                ->name('pns.create');
+
+            // 3. Menyimpan identitas PNS baru
+            Route::post('/pns', [PnsController::class, 'store'])
+                ->name('pns.store');
+
+            // 4. Menampilkan formulir edit identitas PNS
+            Route::get('/pns/{pn}/edit', [PnsController::class, 'edit'])
+                ->name('pns.edit');
+
+            // 5. Memperbarui identitas PNS
+            Route::put('/pns/{pn}', [PnsController::class, 'update'])
+                ->name('pns.update');
+
+        });
+
+
 
     /*
     |--------------------------------------------------------------------------
