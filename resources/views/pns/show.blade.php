@@ -103,6 +103,7 @@
         </div>
     </div>
 
+
     {{-- RIWAYAT JABATAN --}}
     <div class="card mb-4">
         <div class="card-header bg-white">
@@ -119,7 +120,11 @@
                             <th>Kelompok Jabatan</th>
                             <th>Level Asesmen</th>
                             <th>OPD</th>
-                            <th>Status</th>
+                            <th>TMT Jabatan</th>
+                            <th>Tanggal Selesai</th>
+                            <th>Jenis Perubahan</th>
+                            <th>Status Jabatan</th>
+                            <th>Verifikasi</th>
                         </tr>
                     </thead>
 
@@ -127,25 +132,66 @@
                         @forelse ($pegawai->riwayatJabatan as $riwayat)
                             <tr>
                                 <td>{{ $loop->iteration }}</td>
-                                <td>{{ $riwayat->jabatan?->nama ?? '-' }}</td>
-                                <td>{{ $riwayat->kelompokJabatan?->nama ?? '-' }}</td>
-                                <td>{{ $riwayat->levelAsesmen?->nama ?? '-' }}</td>
-                                <td>{{ $riwayat->opd?->nama_opd ?? '-' }}</td>
+
+                                <td>
+                                    {{ $riwayat->jabatan?->nama ?? '-' }}
+                                </td>
+
+                                <td>
+                                    {{ $riwayat->kelompokJabatan?->nama ?? '-' }}
+                                </td>
+
+                                <td>
+                                    {{ $riwayat->levelAsesmen?->nama ?? '-' }}
+                                </td>
+
+                                <td>
+                                    {{ $riwayat->opd?->nama_opd ?? '-' }}
+                                </td>
+
+                                <td>
+                                    {{ $riwayat->tmt_jabatan?->format('d/m/Y') ?? '-' }}
+                                </td>
+
+                                <td>
+                                    {{ $riwayat->tanggal_selesai?->format('d/m/Y') ?? '-' }}
+                                </td>
+
+                                <td>
+                                    {{ $riwayat->jenis_perubahan
+                                        ? ucwords(str_replace('_', ' ', $riwayat->jenis_perubahan))
+                                        : '-' }}
+                                </td>
+
                                 <td>
                                     @if ($riwayat->is_current)
+                                        <span class="badge bg-success">Aktif</span>
+                                    @else
+                                        <span class="badge bg-secondary">Riwayat</span>
+                                    @endif
+                                </td>
+
+                                <td>
+                                    @if ($riwayat->status_verifikasi === 'terverifikasi')
                                         <span class="badge bg-success">
-                                            Aktif
+                                            Terverifikasi
+                                        </span>
+                                    @elseif ($riwayat->status_verifikasi === 'belum_diverifikasi')
+                                        <span class="badge bg-warning text-dark">
+                                            Belum Diverifikasi
                                         </span>
                                     @else
                                         <span class="badge bg-secondary">
-                                            Riwayat
+                                            {{ $riwayat->status_verifikasi
+                                                ? ucwords(str_replace('_', ' ', $riwayat->status_verifikasi))
+                                                : '-' }}
                                         </span>
                                     @endif
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6"
+                                <td colspan="10"
                                     class="text-center text-muted py-4">
                                     Belum ada riwayat jabatan.
                                 </td>
@@ -156,6 +202,7 @@
             </div>
         </div>
     </div>
+
 
     {{-- RIWAYAT PANGKAT --}}
     <div class="card mb-4">

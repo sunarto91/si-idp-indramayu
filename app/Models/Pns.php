@@ -36,7 +36,9 @@ class Pns extends Model
         return $this->hasMany(
             RiwayatJabatanPns::class,
             'pns_id'
-        );
+        )
+            ->orderByDesc('tmt_jabatan')
+            ->orderByDesc('id');
     }
 
     // Riwayat jabatan yang ditandai aktif.

@@ -6,8 +6,8 @@ use App\Models\Pns;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
 use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
 
 class PnsShowTest extends TestCase
 {
@@ -58,198 +58,217 @@ class PnsShowTest extends TestCase
         $response->assertSee('Belum ada riwayat pangkat/golongan.');
     }
 
+    /**
+     * Detail PNS menampilkan jabatan aktif dan riwayat lama.
+     */
+    public function test_pns_detail_displays_current_and_previous_jobs(): void
+    {
+        // Akun Super Admin.
+        $role = Role::firstOrCreate(
+            ['kode' => 'super_admin'],
+            ['nama' => 'Super Admin']
+        );
 
-/**
- * Detail PNS menampilkan jabatan aktif dan riwayat lama.
- */
-public function test_pns_detail_displays_current_and_previous_jobs(): void
-{
-    // Akun Super Admin.
-    $role = Role::firstOrCreate(
-        ['kode' => 'super_admin'],
-        ['nama' => 'Super Admin']
-    );
-
-    $user = User::factory()->create([
-        'is_active' => true,
-    ]);
-
-    $user->roles()->attach($role->id);
-
-    // Identitas PNS dummy.
-    $pegawai = Pns::create([
-        'nip' => '199001012020011007',
-        'nama' => 'PNS Riwayat Jabatan Pengujian',
-        'is_active' => true,
-    ]);
-
-    // Kelompok jabatan.
-    $pelaksanaId = DB::table('kelompok_jabatan')->insertGetId([
-        'kode' => 'PELAKSANA',
-        'nama' => 'Jabatan Pelaksana',
-    ]);
-
-    $pengawasId = DB::table('kelompok_jabatan')->insertGetId([
-        'kode' => 'PENGAWAS',
-        'nama' => 'Jabatan Pengawas',
-    ]);
-
-    // Referensi jabatan.
-    $jabatanLamaId = DB::table('jabatan')->insertGetId([
-        'kode' => 'TEST-LAMA-007',
-        'nama' => 'Pelaksana Administrasi Pengujian',
-        'kelompok_jabatan_id' => $pelaksanaId,
-    ]);
-
-    $jabatanBaruId = DB::table('jabatan')->insertGetId([
-        'kode' => 'TEST-BARU-007',
-        'nama' => 'Kepala Subbagian Pengujian',
-        'kelompok_jabatan_id' => $pengawasId,
-    ]);
-
-    // OPD lama dan baru.
-    $opdLamaId = DB::table('opds')->insertGetId([
-        'kode_opd' => 'TEST-OPD-007A',
-        'nama_opd' => 'OPD Asal Pengujian',
-    ]);
-
-    $opdBaruId = DB::table('opds')->insertGetId([
-        'kode_opd' => 'TEST-OPD-007B',
-        'nama_opd' => 'OPD Tujuan Pengujian',
-    ]);
-
-    // Catatan riwayat jabatan lama.
-    DB::table('riwayat_jabatan_pns')->insert([
-        'pns_id' => $pegawai->id,
-        'jabatan_id' => $jabatanLamaId,
-        'kelompok_jabatan_id' => $pelaksanaId,
-        'opd_id' => $opdLamaId,
-        'is_current' => false,
-    ]);
-
-    // Catatan jabatan yang sekarang aktif.
-    DB::table('riwayat_jabatan_pns')->insert([
-        'pns_id' => $pegawai->id,
-        'jabatan_id' => $jabatanBaruId,
-        'kelompok_jabatan_id' => $pengawasId,
-        'opd_id' => $opdBaruId,
-        'is_current' => true,
-    ]);
-
-    // Buka halaman detail PNS.
-    $response = $this->actingAs($user)
-        ->get(route('pns.show', $pegawai));
-
-    $response->assertOk();
-
-    // Jabatan dan OPD lama harus terlihat.
-    $response->assertSee('Pelaksana Administrasi Pengujian');
-    $response->assertSee('Jabatan Pelaksana');
-    $response->assertSee('OPD Asal Pengujian');
-
-    // Jabatan dan OPD aktif juga harus terlihat.
-    $response->assertSee('Kepala Subbagian Pengujian');
-    $response->assertSee('Jabatan Pengawas');
-    $response->assertSee('OPD Tujuan Pengujian');
-
-    // Kedua catatan harus tetap tersimpan.
-    $this->assertDatabaseCount('riwayat_jabatan_pns', 2);
-
-    $this->assertDatabaseHas('riwayat_jabatan_pns', [
-        'pns_id' => $pegawai->id,
-        'jabatan_id' => $jabatanLamaId,
-        'is_current' => false,
-    ]);
-
-    $this->assertDatabaseHas('riwayat_jabatan_pns', [
-        'pns_id' => $pegawai->id,
-        'jabatan_id' => $jabatanBaruId,
-        'is_current' => true,
-    ]);
-}
-
-/**
- * Detail PNS menampilkan pangkat aktif dan pangkat sebelumnya.
- */
-public function test_pns_detail_displays_current_and_previous_ranks(): void
-{
-    // 1. Buat akun Super Admin.
-    $role = Role::firstOrCreate(
-        ['kode' => 'super_admin'],
-        ['nama' => 'Super Admin']
-    );
-
-    $user = User::factory()->create([
-        'is_active' => true,
-    ]);
-
-    $user->roles()->attach($role->id);
-
-    // 2. Buat PNS dummy.
-    $pegawai = Pns::create([
-        'nip' => '199001012020011008',
-        'nama' => 'PNS Riwayat Pangkat Pengujian',
-        'is_active' => true,
-    ]);
-
-    // 3. Buat referensi pangkat lama.
-    $pangkatLamaId = DB::table('pangkat_golongan')
-        ->insertGetId([
-            'kode_golongan' => 'III/a',
-            'nama_pangkat' => 'Penata Muda',
-            'urutan' => 9,
+        $user = User::factory()->create([
+            'is_active' => true,
         ]);
 
-    // 4. Buat referensi pangkat baru.
-    $pangkatBaruId = DB::table('pangkat_golongan')
-        ->insertGetId([
-            'kode_golongan' => 'III/c',
-            'nama_pangkat' => 'Penata',
-            'urutan' => 11,
+        $user->roles()->attach($role->id);
+
+        // Identitas PNS dummy.
+        $pegawai = Pns::create([
+            'nip' => '199001012020011007',
+            'nama' => 'PNS Riwayat Jabatan Pengujian',
+            'is_active' => true,
         ]);
 
-    // 5. Simpan riwayat pangkat lama.
-    DB::table('riwayat_pangkat_pns')->insert([
-        'pns_id' => $pegawai->id,
-        'pangkat_golongan_id' => $pangkatLamaId,
-        'is_current' => false,
-    ]);
+        // Kelompok jabatan.
+        $pelaksanaId = DB::table('kelompok_jabatan')->insertGetId([
+            'kode' => 'PELAKSANA',
+            'nama' => 'Jabatan Pelaksana',
+        ]);
 
-    // 6. Simpan riwayat pangkat aktif.
-    DB::table('riwayat_pangkat_pns')->insert([
-        'pns_id' => $pegawai->id,
-        'pangkat_golongan_id' => $pangkatBaruId,
-        'is_current' => true,
-    ]);
+        $pengawasId = DB::table('kelompok_jabatan')->insertGetId([
+            'kode' => 'PENGAWAS',
+            'nama' => 'Jabatan Pengawas',
+        ]);
 
-    // 7. Akses halaman detail PNS.
-    $response = $this->actingAs($user)
-        ->get(route('pns.show', $pegawai));
+        // Referensi jabatan.
+        $jabatanLamaId = DB::table('jabatan')->insertGetId([
+            'kode' => 'TEST-LAMA-007',
+            'nama' => 'Pelaksana Administrasi Pengujian',
+            'kelompok_jabatan_id' => $pelaksanaId,
+        ]);
 
-    $response->assertOk();
+        $jabatanBaruId = DB::table('jabatan')->insertGetId([
+            'kode' => 'TEST-BARU-007',
+            'nama' => 'Kepala Subbagian Pengujian',
+            'kelompok_jabatan_id' => $pengawasId,
+        ]);
 
-    // 8. Pangkat lama harus ditampilkan.
-    $response->assertSee('III/a');
-    $response->assertSee('Penata Muda');
+        // OPD lama dan baru.
+        $opdLamaId = DB::table('opds')->insertGetId([
+            'kode_opd' => 'TEST-OPD-007A',
+            'nama_opd' => 'OPD Asal Pengujian',
+        ]);
 
-    // 9. Pangkat aktif juga harus ditampilkan.
-    $response->assertSee('III/c');
-    $response->assertSee('Penata');
+        $opdBaruId = DB::table('opds')->insertGetId([
+            'kode_opd' => 'TEST-OPD-007B',
+            'nama_opd' => 'OPD Tujuan Pengujian',
+        ]);
 
-    // 10. Kedua riwayat tetap tersimpan.
-    $this->assertDatabaseCount('riwayat_pangkat_pns', 2);
+        // Catatan riwayat jabatan lama.
+        DB::table('riwayat_jabatan_pns')->insert([
+            'pns_id' => $pegawai->id,
+            'jabatan_id' => $jabatanLamaId,
+            'kelompok_jabatan_id' => $pelaksanaId,
+            'opd_id' => $opdLamaId,
+            'tmt_jabatan' => '2020-01-01',
+            'tanggal_selesai' => '2024-12-31',
+            'jenis_perubahan' => 'impor_awal',
+            'status_verifikasi' => 'terverifikasi',
+            'is_current' => false,
+        ]);
 
-    $this->assertDatabaseHas('riwayat_pangkat_pns', [
-        'pns_id' => $pegawai->id,
-        'pangkat_golongan_id' => $pangkatLamaId,
-        'is_current' => false,
-    ]);
+        // Catatan jabatan yang sekarang aktif.
+        DB::table('riwayat_jabatan_pns')->insert([
+            'pns_id' => $pegawai->id,
+            'jabatan_id' => $jabatanBaruId,
+            'kelompok_jabatan_id' => $pengawasId,
+            'opd_id' => $opdBaruId,
+            'tmt_jabatan' => '2025-01-01',
+            'tanggal_selesai' => null,
+            'jenis_perubahan' => 'promosi',
+            'status_verifikasi' => 'belum_diverifikasi',
+            'is_current' => true,
+        ]);
 
-    $this->assertDatabaseHas('riwayat_pangkat_pns', [
-        'pns_id' => $pegawai->id,
-        'pangkat_golongan_id' => $pangkatBaruId,
-        'is_current' => true,
-    ]);
-}
+        // Buka halaman detail PNS.
+        $response = $this->actingAs($user)
+            ->get(route('pns.show', $pegawai));
 
+        $response->assertOk();
+
+        // Jabatan dan OPD lama harus terlihat.
+        $response->assertSee('Pelaksana Administrasi Pengujian');
+        $response->assertSee('Jabatan Pelaksana');
+        $response->assertSee('OPD Asal Pengujian');
+
+        // Jabatan dan OPD aktif juga harus terlihat.
+        $response->assertSee('Kepala Subbagian Pengujian');
+        $response->assertSee('Jabatan Pengawas');
+        $response->assertSee('OPD Tujuan Pengujian');
+
+        // Informasi periode jabatan.
+        $response->assertSee('01/01/2020');
+        $response->assertSee('31/12/2024');
+        $response->assertSee('01/01/2025');
+
+        // Jenis perubahan.
+        $response->assertSee('Impor Awal');
+        $response->assertSee('Promosi');
+
+        // Status verifikasi.
+        $response->assertSee('Terverifikasi');
+        $response->assertSee('Belum Diverifikasi');
+
+        // Kedua catatan harus tetap tersimpan.
+        $this->assertDatabaseCount('riwayat_jabatan_pns', 2);
+
+        $this->assertDatabaseHas('riwayat_jabatan_pns', [
+            'pns_id' => $pegawai->id,
+            'jabatan_id' => $jabatanLamaId,
+            'is_current' => false,
+        ]);
+
+        $this->assertDatabaseHas('riwayat_jabatan_pns', [
+            'pns_id' => $pegawai->id,
+            'jabatan_id' => $jabatanBaruId,
+            'is_current' => true,
+        ]);
+    }
+
+    /**
+     * Detail PNS menampilkan pangkat aktif dan pangkat sebelumnya.
+     */
+    public function test_pns_detail_displays_current_and_previous_ranks(): void
+    {
+        // 1. Buat akun Super Admin.
+        $role = Role::firstOrCreate(
+            ['kode' => 'super_admin'],
+            ['nama' => 'Super Admin']
+        );
+
+        $user = User::factory()->create([
+            'is_active' => true,
+        ]);
+
+        $user->roles()->attach($role->id);
+
+        // 2. Buat PNS dummy.
+        $pegawai = Pns::create([
+            'nip' => '199001012020011008',
+            'nama' => 'PNS Riwayat Pangkat Pengujian',
+            'is_active' => true,
+        ]);
+
+        // 3. Buat referensi pangkat lama.
+        $pangkatLamaId = DB::table('pangkat_golongan')
+            ->insertGetId([
+                'kode_golongan' => 'III/a',
+                'nama_pangkat' => 'Penata Muda',
+                'urutan' => 9,
+            ]);
+
+        // 4. Buat referensi pangkat baru.
+        $pangkatBaruId = DB::table('pangkat_golongan')
+            ->insertGetId([
+                'kode_golongan' => 'III/c',
+                'nama_pangkat' => 'Penata',
+                'urutan' => 11,
+            ]);
+
+        // 5. Simpan riwayat pangkat lama.
+        DB::table('riwayat_pangkat_pns')->insert([
+            'pns_id' => $pegawai->id,
+            'pangkat_golongan_id' => $pangkatLamaId,
+            'is_current' => false,
+        ]);
+
+        // 6. Simpan riwayat pangkat aktif.
+        DB::table('riwayat_pangkat_pns')->insert([
+            'pns_id' => $pegawai->id,
+            'pangkat_golongan_id' => $pangkatBaruId,
+            'is_current' => true,
+        ]);
+
+        // 7. Akses halaman detail PNS.
+        $response = $this->actingAs($user)
+            ->get(route('pns.show', $pegawai));
+
+        $response->assertOk();
+
+        // 8. Pangkat lama harus ditampilkan.
+        $response->assertSee('III/a');
+        $response->assertSee('Penata Muda');
+
+        // 9. Pangkat aktif juga harus ditampilkan.
+        $response->assertSee('III/c');
+        $response->assertSee('Penata');
+
+        // 10. Kedua riwayat tetap tersimpan.
+        $this->assertDatabaseCount('riwayat_pangkat_pns', 2);
+
+        $this->assertDatabaseHas('riwayat_pangkat_pns', [
+            'pns_id' => $pegawai->id,
+            'pangkat_golongan_id' => $pangkatLamaId,
+            'is_current' => false,
+        ]);
+
+        $this->assertDatabaseHas('riwayat_pangkat_pns', [
+            'pns_id' => $pegawai->id,
+            'pangkat_golongan_id' => $pangkatBaruId,
+            'is_current' => true,
+        ]);
+    }
 }
