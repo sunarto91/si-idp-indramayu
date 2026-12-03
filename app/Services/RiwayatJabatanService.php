@@ -4,8 +4,8 @@ namespace App\Services;
 
 use App\Models\Pns;
 use App\Models\RiwayatJabatanPns;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class RiwayatJabatanService
 {
@@ -29,136 +29,175 @@ class RiwayatJabatanService
             ->exists();
     }
 
+    /**
+     * Memeriksa kelayakan TMT perubahan jabatan.
+     *
+     * Method ini tidak mengubah database.
+     * Harus dipanggil di dalam transaksi perubahan jabatan
+     * setelah baris PNS dikunci.
+     */
+    public function validasiTmtJabatan(
+        Pns $pns,
+        string $tmtBaru
+    ): void {
+        // 1. Pastikan TMT menggunakan format YYYY-MM-DD.
+        try {
+            $tanggalBaru = Carbon::createFromFormat(
+                '!Y-m-d',
+                $tmtBaru
+            );
+        } catch (\Throwable $e) {
+            throw new \DomainException(
+                'Format TMT jabatan tidak valid.'
+            );
+        }
 
-/**
- * Fondasi transaksi perubahan jabatan PNS.
- *
- * Belum melakukan penyimpanan perubahan jabatan.
- */
-public function persiapkanPerubahanJabatan(Pns $pns): array
-{
-    return DB::transaction(function () use ($pns): array {
+        if (
+            $tanggalBaru === false ||
+            $tanggalBaru->format('Y-m-d') !== $tmtBaru
+        ) {
+            throw new \DomainException(
+                'Format TMT jabatan tidak valid.'
+            );
+        }
 
-        // Mengunci baris PNS selama transaksi berlangsung.
-        $pegawai = Pns::query()
-            ->whereKey($pns->getKey())
-            ->lockForUpdate()
-            ->firstOrFail();
-
-        // Mengambil semua catatan jabatan aktif.
-        $jabatanAktif = $pegawai->riwayatJabatan()
+        // 2. Ambil riwayat jabatan aktif.
+        $riwayatAktif = $pns->riwayatJabatan()
             ->where('is_current', true)
             ->get();
 
-        // Menolak jika ditemukan lebih dari satu jabatan aktif.
-        if ($jabatanAktif->count() > 1) {
+        // 3. Tidak boleh lebih dari satu jabatan aktif.
+        if ($riwayatAktif->count() > 1) {
             throw new \DomainException(
-                'Data PNS memiliki lebih dari satu jabatan aktif.'
+                'PNS memiliki lebih dari satu jabatan aktif.'
             );
         }
 
-        return [
-            'pns_id' => $pegawai->id,
-            'jumlah_jabatan_aktif' => $jabatanAktif->count(),
-            'jabatan_aktif_id' => $jabatanAktif->first()?->id,
-        ];
-    }, 3);
-}
+        // 4. Periksa kelengkapan dan TMT jabatan aktif.
+        $jabatanAktif = $riwayatAktif->first();
 
-/**
- * Memeriksa kelayakan TMT perubahan jabatan.
- *
- * Method ini tidak mengubah database.
- * Harus dipanggil di dalam transaksi perubahan jabatan
- * setelah baris PNS dikunci.
- */
-public function validasiTmtJabatan(
-    Pns $pns,
-    string $tmtBaru
-): void {
-    // 1. Pastikan TMT menggunakan format YYYY-MM-DD.
-    try {
-        $tanggalBaru = Carbon::createFromFormat(
-            '!Y-m-d',
-            $tmtBaru
-        );
-    } catch (\Throwable $e) {
-        throw new \DomainException(
-            'Format TMT jabatan tidak valid.'
-        );
-    }
+        if ($jabatanAktif) {
 
-    if (
-        $tanggalBaru === false ||
-        $tanggalBaru->format('Y-m-d') !== $tmtBaru
-    ) {
-        throw new \DomainException(
-            'Format TMT jabatan tidak valid.'
-        );
-    }
+            if (
+                $jabatanAktif->tmt_jabatan === null ||
+                $jabatanAktif->tanggal_selesai !== null
+            ) {
+                throw new \DomainException(
+                    'Data jabatan aktif belum lengkap. '
+                    .'Verifikasi TMT dan tanggal selesai terlebih dahulu.'
+                );
+            }
 
-    // 2. Ambil riwayat jabatan aktif.
-    $riwayatAktif = $pns->riwayatJabatan()
-        ->where('is_current', true)
-        ->get();
+            $tanggalLama = Carbon::parse(
+                $jabatanAktif->tmt_jabatan
+            );
 
-    // 3. Tidak boleh lebih dari satu jabatan aktif.
-    if ($riwayatAktif->count() > 1) {
-        throw new \DomainException(
-            'PNS memiliki lebih dari satu jabatan aktif.'
-        );
-    }
+            if ($tanggalBaru->lte($tanggalLama)) {
+                throw new \DomainException(
+                    'TMT jabatan baru harus setelah TMT jabatan aktif.'
+                );
+            }
+        }
 
-    // 4. Periksa TMT jabatan aktif sebelumnya.
-    $jabatanAktif = $riwayatAktif->first();
+        // 5. Periksa kelengkapan periode riwayat historis.
+        $riwayatBelumLengkap = $pns->riwayatJabatan()
+            ->where('is_current', false)
+            ->where(function ($query) {
+                $query->whereNull('tmt_jabatan')
+                    ->orWhereNull('tanggal_selesai');
+            })
+            ->exists();
 
-    if ($jabatanAktif && $jabatanAktif->tmt_jabatan) {
-
-        $tanggalLama = Carbon::parse(
-            $jabatanAktif->tmt_jabatan
-        );
-
-        if ($tanggalBaru->lte($tanggalLama)) {
+        if ($riwayatBelumLengkap) {
             throw new \DomainException(
-                'TMT jabatan baru harus setelah TMT jabatan aktif.'
+                'Terdapat riwayat jabatan yang belum lengkap. '
+                .'Verifikasi TMT dan tanggal selesai terlebih dahulu.'
+            );
+        }
+        // 5. Periksa apakah tanggal baru bertabrakan
+        // dengan periode riwayat lama yang tertutup.
+        $adaBenturan = $pns->riwayatJabatan()
+            ->where('is_current', false)
+            ->whereNotNull('tmt_jabatan')
+            ->whereDate('tmt_jabatan', '<=', $tmtBaru)
+            ->where(function ($query) use ($tmtBaru) {
+                $query->whereNull('tanggal_selesai')
+                    ->orWhereDate(
+                        'tanggal_selesai',
+                        '>=',
+                        $tmtBaru
+                    );
+            })
+            ->exists();
+
+        if ($adaBenturan) {
+            throw new \DomainException(
+                'TMT jabatan baru bertabrakan dengan riwayat jabatan sebelumnya.'
             );
         }
     }
 
+    /**
+     * Menyimpan perubahan jabatan PNS secara transaksional.
+     *
+     * Jabatan lama ditutup dan jabatan baru dibuat
+     * dalam satu transaksi database.
+     */
+    public function ubahJabatan(
+        Pns $pns,
+        array $data
+    ): RiwayatJabatanPns {
 
-    // 5. Periksa kelengkapan periode historis.
-    // Riwayat nonaktif harus memiliki tanggal mulai
-    // dan tanggal selesai yang jelas.
-    $riwayatBelumLengkap = $pns->riwayatJabatan()
-        ->where('is_current', false)
-        ->where(function ($query) {
-            $query->whereNull('tmt_jabatan')
-                ->orWhereNull('tanggal_selesai');
-        })
-        ->exists();
+        return DB::transaction(function () use ($pns, $data) {
 
-    if ($riwayatBelumLengkap) {
-        throw new \DomainException(
-            'Terdapat riwayat jabatan yang belum lengkap. '
-            . 'Verifikasi TMT dan tanggal selesai terlebih dahulu.'
-        );
+            // 1. Kunci baris PNS.
+            $pegawai = Pns::query()
+                ->whereKey($pns->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // 2. Validasi TMT jabatan baru.
+            $this->validasiTmtJabatan(
+                $pegawai,
+                $data['tmt_jabatan']
+            );
+
+            // 3. Ambil dan kunci jabatan aktif.
+            $jabatanAktif = $pegawai->riwayatJabatan()
+                ->where('is_current', true)
+                ->lockForUpdate()
+                ->first();
+
+            // 4. Tutup jabatan lama.
+            if ($jabatanAktif) {
+
+                $tanggalSelesai = Carbon::parse(
+                    $data['tmt_jabatan']
+                )->subDay()->toDateString();
+
+                $jabatanAktif->update([
+                    'tanggal_selesai' => $tanggalSelesai,
+                    'is_current' => false,
+                ]);
+            }
+
+            // 5. Buat riwayat jabatan baru.
+            return $pegawai->riwayatJabatan()->create([
+                'jabatan_id' => $data['jabatan_id'],
+                'kelompok_jabatan_id' => $data['kelompok_jabatan_id'],
+                'level_asesmen_id' => $data['level_asesmen_id'] ?? null,
+                'opd_id' => $data['opd_id'],
+                'tmt_jabatan' => $data['tmt_jabatan'],
+                'tanggal_selesai' => null,
+                'nomor_sk' => $data['nomor_sk'] ?? null,
+                'tanggal_sk' => $data['tanggal_sk'] ?? null,
+                'jenis_perubahan' => $data['jenis_perubahan'],
+                'sumber_data' => 'input_manual',
+                'status_verifikasi' => 'belum_diverifikasi',
+                'is_current' => true,
+                'keterangan' => $data['keterangan'] ?? null,
+            ]);
+
+        }, 3);
     }
-
-    // 6. Periksa periode historis yang bertabrakan
-    // dengan tanggal mulai jabatan baru.
-    $adaBenturan = $pns->riwayatJabatan()
-        ->where('is_current', false)
-        ->whereDate('tmt_jabatan', '<=', $tmtBaru)
-        ->whereDate('tanggal_selesai', '>=', $tmtBaru)
-        ->exists();
-
-    if ($adaBenturan) {
-        throw new \DomainException(
-            'TMT jabatan baru bertabrakan dengan '
-            . 'periode riwayat jabatan sebelumnya.'
-        );
-    }
-
-}
-
 }
