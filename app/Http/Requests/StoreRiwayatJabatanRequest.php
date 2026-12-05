@@ -3,8 +3,8 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class StoreRiwayatJabatanRequest extends FormRequest
@@ -91,61 +91,80 @@ class StoreRiwayatJabatanRequest extends FormRequest
         ];
     }
 
+    /**
+     * Validasi hubungan jabatan, kelompok, dan level asesmen.
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                // Hindari query tambahan jika field utama belum lulus validasi dasar.
+                if (
+                    $validator->errors()->has('jabatan_id')
+                    || $validator->errors()->has('kelompok_jabatan_id')
+                    || $validator->errors()->has('level_asesmen_id')
+                ) {
+                    return;
+                }
 
-/**
- * Validasi hubungan jabatan, kelompok, dan level asesmen.
- */
-public function after(): array
-{
-    return [
-        function (Validator $validator): void {
+                $jabatanId = $this->input('jabatan_id');
+                $kelompokId = $this->input('kelompok_jabatan_id');
+                $levelId = $this->input('level_asesmen_id');
 
-            // Hindari query tambahan jika field utama
-            // belum lulus validasi dasar.
-            if ($validator->errors()->has('jabatan_id')
-                || $validator->errors()->has('kelompok_jabatan_id')
-                || $validator->errors()->has('level_asesmen_id')) {
-                return;
-            }
-
-            $jabatanId = $this->input('jabatan_id');
-            $kelompokId = $this->input('kelompok_jabatan_id');
-            $levelId = $this->input('level_asesmen_id');
-
-            // Pastikan jabatan sesuai kelompoknya.
-            $sesuaiKelompok = DB::table('jabatan')
-                ->where('id', $jabatanId)
-                ->where('kelompok_jabatan_id', $kelompokId)
-                ->exists();
-
-            if (! $sesuaiKelompok) {
-                $validator->errors()->add(
-                    'kelompok_jabatan_id',
-                    'Kelompok jabatan tidak sesuai dengan jabatan yang dipilih.'
-                );
-
-                return;
-            }
-
-            // Jika level diisi, pastikan ada dalam
-            // pemetaan level asesmen kelompok tersebut.
-            if ($levelId !== null && $levelId !== '') {
-
-                $sesuaiLevel = DB::table('pemetaan_level_asesmen')
-                    ->where('kelompok_jabatan_id', $kelompokId)
-                    ->where('level_asesmen_id', $levelId)
+                // Ambil kelompok dan level yang ditetapkan pada master Jabatan.
+                $jabatan = DB::table('jabatan')
+                    ->select('kelompok_jabatan_id', 'level_asesmen_id')
+                    ->where('id', $jabatanId)
                     ->where('is_active', true)
-                    ->exists();
+                    ->first();
 
-                if (! $sesuaiLevel) {
+                // Pastikan jabatan berasal dari kelompok yang dipilih.
+                if (
+                    ! $jabatan
+                    || (int) $jabatan->kelompok_jabatan_id !== (int) $kelompokId
+                ) {
+                    $validator->errors()->add(
+                        'kelompok_jabatan_id',
+                        'Kelompok jabatan tidak sesuai dengan jabatan yang dipilih.'
+                    );
+
+                    return;
+                }
+
+                // Level pada riwayat harus mengikuti master Jabatan.
+                $levelId = $levelId !== null && $levelId !== ''
+                    ? (int) $levelId
+                    : null;
+
+                $levelJabatanId = $jabatan->level_asesmen_id !== null
+                    ? (int) $jabatan->level_asesmen_id
+                    : null;
+
+                if ($levelId !== $levelJabatanId) {
                     $validator->errors()->add(
                         'level_asesmen_id',
-                        'Level asesmen tidak sesuai dengan kelompok jabatan.'
+                        'Level asesmen harus mengikuti level pada master jabatan.'
                     );
-                }
-            }
-        },
-    ];
-}
 
+                    return;
+                }
+
+                // Jika Jabatan memiliki level, pastikan pemetaan aktifnya tersedia.
+                if ($levelId !== null) {
+                    $sesuaiLevel = DB::table('pemetaan_level_asesmen')
+                        ->where('kelompok_jabatan_id', $kelompokId)
+                        ->where('level_asesmen_id', $levelId)
+                        ->where('is_active', true)
+                        ->exists();
+
+                    if (! $sesuaiLevel) {
+                        $validator->errors()->add(
+                            'level_asesmen_id',
+                            'Level asesmen jabatan belum tersedia pada pemetaan aktif kelompok.'
+                        );
+                    }
+                }
+            },
+        ];
+    }
 }

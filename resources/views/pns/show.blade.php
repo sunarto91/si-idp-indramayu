@@ -29,6 +29,18 @@
         </div>
     </div>
 
+    @if (session('success'))
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>
+            {{ session('success') }}
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close"></button>
+        </div>
+    @endif
+
     {{-- IDENTITAS PNS --}}
     <div class="card mb-4">
         <div class="card-header bg-white">
@@ -106,8 +118,14 @@
 
     {{-- RIWAYAT JABATAN --}}
     <div class="card mb-4">
-        <div class="card-header bg-white">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
             <strong>Riwayat Jabatan</strong>
+
+            <a href="{{ route('pns.riwayat-jabatan.create', $pegawai) }}"
+               class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-circle me-1"></i>
+                Tambah Perubahan Jabatan
+            </a>
         </div>
 
         <div class="card-body">

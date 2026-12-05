@@ -1,12 +1,12 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OpdController;
-use App\Http\Controllers\OpdImportController;
 use App\Http\Controllers\OpdExportController;
+use App\Http\Controllers\OpdImportController;
 use App\Http\Controllers\PnsController;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -80,8 +80,6 @@ Route::middleware(['auth', 'active.user'])->group(function () {
 
         });
 
-
-
     /*
     |--------------------------------------------------------------------------
     | Master PNS — Super Admin dan Operator
@@ -103,6 +101,17 @@ Route::middleware(['auth', 'active.user'])->group(function () {
             Route::post('/pns', [PnsController::class, 'store'])
                 ->name('pns.store');
 
+            // Formulir dan penyimpanan perubahan riwayat jabatan.
+            Route::get('/pns/{pn}/riwayat-jabatan/create', [
+                PnsController::class,
+                'createRiwayatJabatan',
+            ])->name('pns.riwayat-jabatan.create');
+
+            Route::post('/pns/{pn}/riwayat-jabatan', [
+                PnsController::class,
+                'storeRiwayatJabatan',
+            ])->name('pns.riwayat-jabatan.store');
+
             // Menampilkan Detail Profil dan Riwayat PNS.
             Route::get('/pns/{pn}', [PnsController::class, 'show'])
                 ->name('pns.show');
@@ -116,8 +125,6 @@ Route::middleware(['auth', 'active.user'])->group(function () {
                 ->name('pns.update');
 
         });
-
-
 
     /*
     |--------------------------------------------------------------------------
