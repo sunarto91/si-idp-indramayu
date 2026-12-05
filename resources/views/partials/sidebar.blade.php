@@ -22,10 +22,13 @@
 
         </a>
 
-        <span class="nav-link disabled">
+
+        <a href="{{ route('pns.index') }}"
+        class="nav-link {{ request()->routeIs('pns.*') ? 'active' : '' }}">
             <i class="bi bi-people me-2"></i>
             Master PNS
-        </span>
+        </a>
+
 
         <span class="nav-link disabled">
             <i class="bi bi-briefcase me-2"></i>
