@@ -10,7 +10,7 @@ class OpdController extends Controller
 {
     // Menampilkan daftar OPD
 
-    public function index(\Illuminate\Http\Request $request)
+    public function index(Request $request)
     {
         // Validasi parameter pencarian dan filter
         $filters = $request->validate([
@@ -21,14 +21,14 @@ class OpdController extends Controller
         $search = trim($filters['search'] ?? '');
         $status = $filters['status'] ?? '';
 
-        $query = \App\Models\Opd::query();
+        $query = Opd::query();
 
         // Cari berdasarkan kode, nama, atau singkatan
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
-                $q->where('kode_opd', 'like', '%' . $search . '%')
-                ->orWhere('nama_opd', 'like', '%' . $search . '%')
-                ->orWhere('singkatan', 'like', '%' . $search . '%');
+                $q->where('kode_opd', 'like', '%'.$search.'%')
+                    ->orWhere('nama_opd', 'like', '%'.$search.'%')
+                    ->orWhere('singkatan', 'like', '%'.$search.'%');
             });
         }
 
@@ -43,13 +43,20 @@ class OpdController extends Controller
             ->paginate(10)
             ->withQueryString();
 
+        // Statistik global Master OPD
+        $totalOpd = Opd::count();
+        $opdAktif = Opd::where('is_active', true)->count();
+        $opdNonaktif = Opd::where('is_active', false)->count();
+
         return view('opds.index', compact(
             'opds',
             'search',
-            'status'
+            'status',
+            'totalOpd',
+            'opdAktif',
+            'opdNonaktif'
         ));
     }
-
 
     // Menampilkan formulir tambah OPD
     public function create()
@@ -60,12 +67,12 @@ class OpdController extends Controller
     // Menyimpan OPD baru
     public function store(Request $request)
     {
-    $data = $request->validate([
-        'kode_opd' => 'required|string|max:30|unique:opds,kode_opd',
-        'nama_opd' => 'required|string|max:255',
-        'singkatan' => 'nullable|string|max:50',
-        'alamat' => 'nullable|string',
-        'is_active' => 'required|boolean',
+        $data = $request->validate([
+            'kode_opd' => 'required|string|max:30|unique:opds,kode_opd',
+            'nama_opd' => 'required|string|max:255',
+            'singkatan' => 'nullable|string|max:50',
+            'alamat' => 'nullable|string',
+            'is_active' => 'required|boolean',
         ], [
             'kode_opd.required' => 'Kode OPD wajib diisi.',
             'kode_opd.unique' => 'Kode OPD sudah digunakan. Silakan masukkan kode yang berbeda.',
@@ -77,7 +84,7 @@ class OpdController extends Controller
             'singkatan.max' => 'Singkatan maksimal 50 karakter.',
             'is_active.required' => 'Status OPD wajib dipilih.',
             'is_active.boolean' => 'Status OPD tidak valid.',
-    ]);
+        ]);
 
         Opd::create($data);
 
