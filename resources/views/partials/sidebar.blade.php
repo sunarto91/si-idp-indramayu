@@ -30,10 +30,11 @@
         </a>
 
 
-        <span class="nav-link disabled">
+        <a href="{{ route('jabatans.index') }}"
+        class="nav-link {{ request()->routeIs('jabatans.*') ? 'active' : '' }}">
             <i class="bi bi-briefcase me-2"></i>
             Master Jabatan
-        </span>
+        </a>
 
         <span class="nav-link disabled">
             <i class="bi bi-book me-2"></i>
