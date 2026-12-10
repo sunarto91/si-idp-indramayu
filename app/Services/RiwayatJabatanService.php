@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Jabatan;
 use App\Models\Pns;
 use App\Models\RiwayatJabatanPns;
 use Illuminate\Support\Carbon;
@@ -138,6 +139,88 @@ class RiwayatJabatanService
     }
 
     /**
+     * Memvalidasi ulang referensi Master Jabatan.
+     *
+     * Harus dipanggil di dalam transaksi setelah
+     * baris Master Jabatan dan PNS dikunci.
+     */
+    private function validasiReferensiJabatan(
+        ?Jabatan $jabatan,
+        array $data
+    ): void {
+        // 1. Pastikan jabatan masih tersedia dan aktif.
+        if (! $jabatan || ! $jabatan->is_active) {
+            throw new \DomainException(
+                'Jabatan yang dipilih sudah tidak tersedia atau tidak aktif.'
+            );
+        }
+
+        // 3. Pastikan kelompok jabatan masih sesuai.
+        if (
+            (int) $jabatan->kelompok_jabatan_id
+            !== (int) $data['kelompok_jabatan_id']
+        ) {
+            throw new \DomainException(
+                'Kelompok jabatan telah berubah. '
+                .'Silakan pilih kembali jabatan yang sesuai.'
+            );
+        }
+
+        // 4. Normalisasi nilai level asesmen.
+        $levelInput = $data['level_asesmen_id'] ?? null;
+
+        $levelInput = $levelInput !== null && $levelInput !== ''
+            ? (int) $levelInput
+            : null;
+
+        $levelJabatan = $jabatan->level_asesmen_id !== null
+            ? (int) $jabatan->level_asesmen_id
+            : null;
+
+        // 5. Pastikan level asesmen masih sesuai.
+        if ($levelInput !== $levelJabatan) {
+            throw new \DomainException(
+                'Level asesmen jabatan telah berubah. '
+                .'Silakan pilih kembali jabatan yang sesuai.'
+            );
+        }
+
+        // 6. Pastikan kelompok jabatan masih aktif.
+        if (
+            ! $jabatan->kelompokJabatan()
+                ->where('is_active', true)
+                ->exists()
+        ) {
+            throw new \DomainException(
+                'Kelompok jabatan sudah tidak aktif.'
+            );
+        }
+
+        // 7. Validasi level asesmen dan pemetaan aktif.
+        if ($levelJabatan !== null) {
+            $levelAktif = $jabatan->levelAsesmen()
+                ->where('is_active', true)
+                ->exists();
+
+            $pemetaanAktif = DB::table('pemetaan_level_asesmen')
+                ->where(
+                    'kelompok_jabatan_id',
+                    $jabatan->kelompok_jabatan_id
+                )
+                ->where('level_asesmen_id', $levelJabatan)
+                ->where('is_active', true)
+                ->exists();
+
+            if (! $levelAktif || ! $pemetaanAktif) {
+                throw new \DomainException(
+                    'Level asesmen atau pemetaan jabatan '
+                    .'sudah tidak aktif.'
+                );
+            }
+        }
+    }
+
+    /**
      * Menyimpan perubahan jabatan PNS secara transaksional.
      *
      * Jabatan lama ditutup dan jabatan baru dibuat
@@ -150,11 +233,20 @@ class RiwayatJabatanService
 
         return DB::transaction(function () use ($pns, $data) {
 
+            // 0. Kunci baris Master Jabatan tujuan.
+            $jabatan = Jabatan::query()
+                ->whereKey($data['jabatan_id'])
+                ->lockForUpdate()
+                ->first();
+
             // 1. Kunci baris PNS.
             $pegawai = Pns::query()
                 ->whereKey($pns->getKey())
                 ->lockForUpdate()
                 ->firstOrFail();
+
+            // Validasi ulang setelah kedua baris dikunci.
+            $this->validasiReferensiJabatan($jabatan, $data);
 
             // 2. Validasi TMT jabatan baru.
             $this->validasiTmtJabatan(

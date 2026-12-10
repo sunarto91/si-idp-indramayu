@@ -169,15 +169,52 @@ class JabatanController extends Controller
      */
     public function edit(Jabatan $jabatan): View
     {
+        // 1. Muat referensi jabatan yang tersimpan.
+        $jabatan->load([
+            'kelompokJabatan',
+            'levelAsesmen',
+        ]);
+
+        // 2. Periksa status penguncian identitas jabatan.
         $sudahDigunakan = $jabatan->riwayatJabatan()->exists();
 
+        // 3. Ambil referensi kelompok dan pemetaan level aktif.
+        $kelompokJabatan = $this->getKelompokAktif();
+
+        // 4. Periksa kelompok jabatan yang tersimpan.
+        $kelompokTerpilih = $kelompokJabatan->firstWhere(
+            'id',
+            $jabatan->kelompok_jabatan_id
+        );
+
+        $kelompokValid = $kelompokTerpilih !== null;
+
+        // 5. Periksa level asesmen yang tersimpan.
+        $levelValid = $jabatan->levelAsesmen !== null
+            && (bool) $jabatan->levelAsesmen->is_active;
+
+        // 6. Periksa kesesuaian pemetaan kelompok dan level.
+        $pemetaanValid = $kelompokValid
+            && $levelValid
+            && $kelompokTerpilih->pemetaanLevel->contains(
+                'level_asesmen_id',
+                $jabatan->level_asesmen_id
+            );
+
+        // 7. Tentukan validitas keseluruhan referensi.
+        $referensiValid = $kelompokValid
+            && $levelValid
+            && $pemetaanValid;
+
+        // 8. Kirim data ke halaman Edit Jabatan.
         return view('jabatans.edit', [
-            'jabatan' => $jabatan->load([
-                'kelompokJabatan',
-                'levelAsesmen',
-            ]),
-            'kelompokJabatan' => $this->getKelompokAktif(),
+            'jabatan' => $jabatan,
+            'kelompokJabatan' => $kelompokJabatan,
             'sudahDigunakan' => $sudahDigunakan,
+            'kelompokValid' => $kelompokValid,
+            'levelValid' => $levelValid,
+            'pemetaanValid' => $pemetaanValid,
+            'referensiValid' => $referensiValid,
         ]);
     }
 
@@ -191,51 +228,67 @@ class JabatanController extends Controller
         Request $request,
         Jabatan $jabatan
     ): RedirectResponse {
-        if ($jabatan->riwayatJabatan()->exists()) {
+        return DB::transaction(function () use ($request, $jabatan) {
+
+            // 1. Kunci baris Master Jabatan.
+            $jabatanTerkunci = Jabatan::query()
+                ->whereKey($jabatan->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // 2. Periksa kembali penggunaan jabatan.
+            if ($jabatanTerkunci->riwayatJabatan()->exists()) {
+                return redirect()
+                    ->route('jabatans.edit', $jabatanTerkunci)
+                    ->with(
+                        'error',
+                        'Jabatan sudah digunakan dalam riwayat PNS. '
+                        .'Kode, nama, kelompok, dan level asesmen tidak dapat diubah.'
+                    );
+            }
+
+            // 3. Validasi identitas jabatan.
+            $validated = $request->validate([
+                'kode' => [
+                    'required',
+                    'string',
+                    'max:100',
+                    Rule::unique('jabatan', 'kode')
+                        ->ignore($jabatanTerkunci->id),
+                ],
+                'nama' => [
+                    'required',
+                    'string',
+                    'max:255',
+                ],
+                'kelompok_jabatan_id' => [
+                    'required',
+                    'integer',
+                    Rule::exists('kelompok_jabatan', 'id')
+                        ->where('is_active', true),
+                ],
+                'level_asesmen_id' => [
+                    'required',
+                    'integer',
+                    Rule::exists('level_asesmen', 'id')
+                        ->where('is_active', true),
+                ],
+            ]);
+
+            // 4. Validasi pemetaan kelompok dan level asesmen.
+            $this->validatePemetaan(
+                $validated['kelompok_jabatan_id'],
+                $validated['level_asesmen_id']
+            );
+
+            // 5. Perbarui identitas jabatan.
+            $jabatanTerkunci->update($validated);
+
             return redirect()
-                ->route('jabatans.edit', $jabatan)
-                ->with('error',
-                    'Jabatan sudah digunakan dalam riwayat PNS. '
-                    .'Kode, nama, kelompok, dan level asesmen tidak dapat diubah.'
-                );
-        }
+                ->route('jabatans.show', $jabatanTerkunci)
+                ->with('success', 'Data jabatan berhasil diperbarui.');
 
-        $validated = $request->validate([
-            'kode' => [
-                'required',
-                'string',
-                'max:100',
-                Rule::unique('jabatan', 'kode')->ignore($jabatan->id),
-            ],
-            'nama' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-            'kelompok_jabatan_id' => [
-                'required',
-                'integer',
-                Rule::exists('kelompok_jabatan', 'id')
-                    ->where('is_active', true),
-            ],
-            'level_asesmen_id' => [
-                'required',
-                'integer',
-                Rule::exists('level_asesmen', 'id')
-                    ->where('is_active', true),
-            ],
-        ]);
-
-        $this->validatePemetaan(
-            $validated['kelompok_jabatan_id'],
-            $validated['level_asesmen_id']
-        );
-
-        $jabatan->update($validated);
-
-        return redirect()
-            ->route('jabatans.show', $jabatan)
-            ->with('success', 'Data jabatan berhasil diperbarui.');
+        }, 3);
     }
 
     /**

@@ -1356,4 +1356,400 @@ class JabatanTest extends TestCase
             'is_current' => false,
         ]);
     }
+
+    /**
+     * AT-ED-01: Jabatan belum digunakan dapat diedit.
+     */
+    public function test_unused_jabatan_can_open_edit_form(): void
+    {
+        $this->loginAsAdmin();
+
+        $referensi = $this->buatDataReferensi();
+
+        $jabatan = Jabatan::create(
+            $this->dataJabatanValid($referensi)
+        );
+
+        $response = $this->get(
+            route('jabatans.edit', $jabatan)
+        );
+
+        $response->assertOk();
+
+        $response->assertViewIs('jabatans.edit');
+
+        $response->assertViewHas('sudahDigunakan', false);
+        $response->assertViewHas('referensiValid', true);
+        $response->assertViewHas('kelompokValid', true);
+        $response->assertViewHas('levelValid', true);
+        $response->assertViewHas('pemetaanValid', true);
+
+        $response->assertSee($jabatan->kode);
+        $response->assertSee($jabatan->nama);
+        $response->assertSee('Belum Terkunci');
+        $response->assertSee('Simpan Perubahan');
+
+        $response->assertSee(
+            'id="formEditJabatan"',
+            false
+        );
+
+        $response->assertSee(
+            'name="_method" value="PUT"',
+            false
+        );
+
+        $response->assertDontSee(
+            'Identitas Jabatan Terkunci'
+        );
+    }
+
+    /**
+     * AT-ED-02: Perubahan identitas valid berhasil disimpan.
+     */
+    public function test_unused_jabatan_can_be_updated(): void
+    {
+        $this->loginAsAdmin();
+
+        $referensi = $this->buatDataReferensi();
+
+        $jabatan = Jabatan::create([
+            ...$this->dataJabatanValid($referensi),
+            'is_active' => true,
+        ]);
+
+        $payload = $this->dataJabatanValid($referensi, [
+            'kode' => 'TEST-JAB-EDIT',
+            'nama' => 'Kepala Badan Pengujian',
+            'kelompok_jabatan_id' => $referensi['jpt'],
+            'level_asesmen_id' => $referensi['level_5'],
+        ]);
+
+        // Status tidak boleh berubah melalui Edit Jabatan.
+        $payload['is_active'] = false;
+
+        $response = $this->put(
+            route('jabatans.update', $jabatan),
+            $payload
+        );
+
+        $response->assertRedirect(
+            route('jabatans.show', $jabatan)
+        );
+
+        $response->assertSessionHasNoErrors();
+
+        $response->assertSessionHas(
+            'success',
+            'Data jabatan berhasil diperbarui.'
+        );
+
+        $this->assertDatabaseHas('jabatan', [
+            'id' => $jabatan->id,
+            'kode' => 'TEST-JAB-EDIT',
+            'nama' => 'Kepala Badan Pengujian',
+            'kelompok_jabatan_id' => $referensi['jpt'],
+            'level_asesmen_id' => $referensi['level_5'],
+            'is_active' => true,
+        ]);
+
+        $this->assertDatabaseCount('jabatan', 1);
+    }
+
+    /**
+     * AT-ED-03: Kode jabatan duplikat ditolak.
+     */
+    public function test_update_with_duplicate_jabatan_code_is_rejected(): void
+    {
+        $this->loginAsAdmin();
+
+        $referensi = $this->buatDataReferensi();
+
+        $dataAwal = $this->dataJabatanValid($referensi);
+
+        $jabatan = Jabatan::create($dataAwal);
+
+        $jabatanLain = Jabatan::create(
+            $this->dataJabatanValid($referensi, [
+                'kode' => 'TEST-JAB-002',
+                'nama' => 'Jabatan Pengujian Lain',
+            ])
+        );
+
+        $payload = array_replace($dataAwal, [
+            'kode' => $jabatanLain->kode,
+        ]);
+
+        $response = $this
+            ->from(route('jabatans.edit', $jabatan))
+            ->put(
+                route('jabatans.update', $jabatan),
+                $payload
+            );
+
+        $response->assertRedirect(
+            route('jabatans.edit', $jabatan)
+        );
+
+        $response->assertSessionHasErrors('kode');
+
+        $this->assertDatabaseHas('jabatan', [
+            'id' => $jabatan->id,
+            ...$dataAwal,
+        ]);
+
+        $this->assertDatabaseCount('jabatan', 2);
+    }
+
+    /**
+     * AT-ED-04: Pemetaan level yang tidak sesuai ditolak.
+     */
+    public function test_update_with_wrong_assessment_mapping_is_rejected(): void
+    {
+        $this->loginAsAdmin();
+
+        $referensi = $this->buatDataReferensi();
+
+        $dataAwal = $this->dataJabatanValid($referensi);
+
+        $jabatan = Jabatan::create($dataAwal);
+
+        $payload = array_replace($dataAwal, [
+            'level_asesmen_id' => $referensi['level_5'],
+        ]);
+
+        $response = $this
+            ->from(route('jabatans.edit', $jabatan))
+            ->put(
+                route('jabatans.update', $jabatan),
+                $payload
+            );
+
+        $response->assertRedirect(
+            route('jabatans.edit', $jabatan)
+        );
+
+        $response->assertSessionHasErrors(
+            'level_asesmen_id'
+        );
+
+        $this->assertDatabaseHas('jabatan', [
+            'id' => $jabatan->id,
+            ...$dataAwal,
+        ]);
+
+        $this->assertDatabaseCount('jabatan', 1);
+    }
+
+    /**
+     * AT-ED-05: Jabatan dengan riwayat aktif terkunci.
+     */
+    public function test_edit_jabatan_with_current_history_is_read_only(): void
+    {
+        $this->loginAsAdmin();
+
+        $referensi = $this->buatDataReferensi();
+
+        $jabatan = Jabatan::create(
+            $this->dataJabatanValid($referensi)
+        );
+
+        $opdId = $this->buatOpdDetailJabatan();
+
+        $this->buatRiwayatDetailJabatan(
+            $jabatan,
+            $opdId,
+            1,
+            true
+        );
+
+        $response = $this->get(
+            route('jabatans.edit', $jabatan)
+        );
+
+        $response->assertOk();
+
+        $response->assertViewIs('jabatans.edit');
+
+        $response->assertViewHas(
+            'sudahDigunakan',
+            true
+        );
+
+        $response->assertSee($jabatan->kode);
+        $response->assertSee($jabatan->nama);
+
+        $response->assertSee(
+            'Identitas Jabatan Terkunci'
+        );
+
+        $response->assertSee('readonly', false);
+
+        $response->assertDontSee(
+            'Simpan Perubahan'
+        );
+
+        $response->assertDontSee(
+            'id="formEditJabatan"',
+            false
+        );
+
+        // Penguncian juga harus berlaku pada HTTP PUT.
+        $payload = $this->dataJabatanValid($referensi, [
+            'nama' => 'Nama Tidak Boleh Diubah',
+        ]);
+
+        $this->put(
+            route('jabatans.update', $jabatan),
+            $payload
+        )->assertRedirect(
+            route('jabatans.edit', $jabatan)
+        )->assertSessionHas('error');
+
+        $this->assertDatabaseHas('jabatan', [
+            'id' => $jabatan->id,
+            'nama' => $jabatan->nama,
+        ]);
+    }
+
+    /**
+     * AT-ED-06: Riwayat sebelumnya juga mengunci jabatan.
+     */
+    public function test_edit_jabatan_with_previous_history_is_read_only(): void
+    {
+        $this->loginAsAdmin();
+
+        $referensi = $this->buatDataReferensi();
+
+        $jabatan = Jabatan::create(
+            $this->dataJabatanValid($referensi)
+        );
+
+        $opdId = $this->buatOpdDetailJabatan();
+
+        $this->buatRiwayatDetailJabatan(
+            $jabatan,
+            $opdId,
+            1,
+            false
+        );
+
+        $response = $this->get(
+            route('jabatans.edit', $jabatan)
+        );
+
+        $response->assertOk();
+
+        $response->assertViewIs('jabatans.edit');
+
+        $response->assertViewHas(
+            'sudahDigunakan',
+            true
+        );
+
+        $response->assertSee(
+            'Identitas Jabatan Terkunci'
+        );
+
+        $response->assertSee($jabatan->kode);
+        $response->assertSee($jabatan->nama);
+
+        $response->assertSee('readonly', false);
+
+        $response->assertDontSee(
+            'Simpan Perubahan'
+        );
+
+        $response->assertDontSee(
+            'id="formEditJabatan"',
+            false
+        );
+    }
+
+    /**
+     * AT-ED-07: Referensi tidak valid memerlukan perbaikan.
+     */
+    public function test_edit_jabatan_with_invalid_reference_displays_warning(): void
+    {
+        $this->loginAsAdmin();
+
+        $referensi = $this->buatDataReferensi();
+
+        $dataAwal = $this->dataJabatanValid($referensi);
+
+        $jabatan = Jabatan::create($dataAwal);
+
+        // Nonaktifkan pemetaan yang digunakan jabatan.
+        DB::table('pemetaan_level_asesmen')
+            ->where(
+                'kelompok_jabatan_id',
+                $referensi['pelaksana']
+            )
+            ->where(
+                'level_asesmen_id',
+                $referensi['level_1']
+            )
+            ->update([
+                'is_active' => false,
+            ]);
+
+        $response = $this->get(
+            route('jabatans.edit', $jabatan)
+        );
+
+        $response->assertOk();
+
+        $response->assertViewIs('jabatans.edit');
+
+        $response->assertViewHas('sudahDigunakan', false);
+        $response->assertViewHas('kelompokValid', true);
+        $response->assertViewHas('levelValid', true);
+        $response->assertViewHas('pemetaanValid', false);
+        $response->assertViewHas('referensiValid', false);
+
+        $response->assertSee(
+            'Referensi Jabatan Tidak Valid'
+        );
+
+        $response->assertSee('Referensi tersimpan:');
+        $response->assertSee('Level 1');
+        $response->assertSee('Simpan Perubahan');
+
+        // Membuka halaman Edit tidak boleh mengubah data.
+        $this->assertDatabaseHas('jabatan', [
+            'id' => $jabatan->id,
+            ...$dataAwal,
+        ]);
+
+        // Referensi lama yang tidak valid harus ditolak.
+        $this->from(route('jabatans.edit', $jabatan))
+            ->put(
+                route('jabatans.update', $jabatan),
+                $dataAwal
+            )
+            ->assertSessionHasErrors('level_asesmen_id');
+
+        $this->assertDatabaseHas('jabatan', [
+            'id' => $jabatan->id,
+            ...$dataAwal,
+        ]);
+
+        // Pengguna dapat memilih referensi aktif yang valid.
+        $payload = array_replace($dataAwal, [
+            'kelompok_jabatan_id' => $referensi['mahir'],
+            'level_asesmen_id' => $referensi['level_2'],
+        ]);
+
+        $this->put(
+            route('jabatans.update', $jabatan),
+            $payload
+        )->assertRedirect(
+            route('jabatans.show', $jabatan)
+        )->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('jabatan', [
+            'id' => $jabatan->id,
+            ...$payload,
+        ]);
+    }
 }
