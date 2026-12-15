@@ -195,6 +195,11 @@
                                             Atribut utama terkunci
                                         </div>
                                     @endif
+                                        <div class="small text-muted mt-1">
+                                            <i class="bi bi-people me-1"></i>
+                                            {{ $jabatan->riwayat_aktif_count }} riwayat aktif
+                                        </div>
+
                                 </td>
 
                                 <td>
@@ -245,7 +250,12 @@
                                                 Terkunci
                                             </button>
 
-                                        @endif
+                                            @endif
+
+                                            {{-- Tombol aktivasi/deaktivasi --}}
+                                            @include('jabatans.partials.toggle-status', [
+                                                'jabatan' => $jabatan,
+                                            ])
 
                                     </div>
                                 </td>

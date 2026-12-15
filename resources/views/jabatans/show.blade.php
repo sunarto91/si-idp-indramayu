@@ -86,14 +86,26 @@
                     Identitas Jabatan
                 </strong>
 
-                @unless ($sudahDigunakan)
-                    <a href="{{ route('jabatans.edit', $jabatan) }}"
-                       class="btn btn-warning btn-sm">
 
-                        <i class="bi bi-pencil-square me-1"></i>
-                        Edit Jabatan
-                    </a>
-                @endunless
+                <div class="d-flex flex-wrap align-items-center gap-2">
+
+                    {{-- Tombol edit identitas jabatan --}}
+                    @unless ($sudahDigunakan)
+                        <a href="{{ route('jabatans.edit', $jabatan) }}"
+                        class="btn btn-warning btn-sm">
+
+                            <i class="bi bi-pencil-square me-1"></i>
+                            Edit Jabatan
+                        </a>
+                    @endunless
+
+                    {{-- Tombol aktivasi/deaktivasi --}}
+                    @include('jabatans.partials.toggle-status', [
+                        'jabatan' => $jabatan,
+                    ])
+
+                </div>
+
 
             </div>
         </div>

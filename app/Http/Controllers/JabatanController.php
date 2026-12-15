@@ -24,7 +24,12 @@ class JabatanController extends Controller
 
         $query = Jabatan::query()
             ->with(['kelompokJabatan', 'levelAsesmen'])
-            ->withCount('riwayatJabatan');
+            ->withCount([
+                'riwayatJabatan',
+                'riwayatJabatan as riwayat_aktif_count' => function ($query) {
+                    $query->where('is_current', true);
+                },
+            ]);
 
         // Pencarian kode atau nama jabatan.
         if ($search !== '') {
@@ -291,36 +296,128 @@ class JabatanController extends Controller
         }, 3);
     }
 
-    /**
-     * Mengaktifkan atau menonaktifkan jabatan.
-     */
     public function toggleStatus(
+        Request $request,
         Jabatan $jabatan
     ): RedirectResponse {
-        // Jabatan aktif yang sedang dipakai PNS
-        // tidak boleh dinonaktifkan.
-        if (
-            $jabatan->is_active &&
-            $jabatan->riwayatJabatan()
-                ->where('is_current', true)
-                ->exists()
-        ) {
-            return back()->with(
-                'error',
-                'Jabatan tidak dapat dinonaktifkan karena '
-                .'masih digunakan oleh PNS sebagai jabatan aktif.'
-            );
-        }
 
-        $jabatan->update([
-            'is_active' => ! $jabatan->is_active,
+        // Validasi status tujuan.
+        $validated = $request->validate([
+            'is_active' => ['required', 'boolean'],
         ]);
 
-        $pesan = $jabatan->is_active
-            ? 'Jabatan berhasil diaktifkan.'
-            : 'Jabatan berhasil dinonaktifkan.';
+        $statusTujuan = (bool) $validated['is_active'];
 
-        return back()->with('success', $pesan);
+        return DB::transaction(function () use ($jabatan, $statusTujuan) {
+
+            // 1. Kunci baris Master Jabatan.
+            $jabatanTerkunci = Jabatan::query()
+                ->whereKey($jabatan->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Pemeriksaan idempotensi setelah row locking.
+            if ((bool) $jabatanTerkunci->is_active === $statusTujuan) {
+                return back()->with(
+                    'success',
+                    $statusTujuan
+                        ? 'Jabatan sudah dalam status aktif.'
+                        : 'Jabatan sudah dalam status nonaktif.'
+                );
+            }
+
+            // 2. Proses deaktivasi berdasarkan status tujuan.
+            if (! $statusTujuan) {
+
+                // Tolak jika masih digunakan sebagai jabatan aktif.
+                $masihDigunakan = $jabatanTerkunci
+                    ->riwayatJabatan()
+                    ->where('is_current', true)
+                    ->exists();
+
+                if ($masihDigunakan) {
+                    return back()->with(
+                        'error',
+                        'Jabatan tidak dapat dinonaktifkan karena '
+                        .'masih digunakan oleh PNS sebagai jabatan aktif.'
+                    );
+                }
+
+                $jabatanTerkunci->update([
+                    'is_active' => $statusTujuan,
+                ]);
+
+                return back()->with(
+                    'success',
+                    'Jabatan berhasil dinonaktifkan.'
+                );
+            }
+
+            // 3. Pastikan referensi aktivasi lengkap.
+            if (
+                $jabatanTerkunci->kelompok_jabatan_id === null
+                || $jabatanTerkunci->level_asesmen_id === null
+            ) {
+                return back()->with(
+                    'error',
+                    'Jabatan tidak dapat diaktifkan karena '
+                    .'referensi kelompok atau level asesmen belum lengkap.'
+                );
+            }
+
+            // 4. Pastikan kelompok jabatan masih aktif.
+            $kelompokAktif = $jabatanTerkunci
+                ->kelompokJabatan()
+                ->where('is_active', true)
+                ->exists();
+
+            if (! $kelompokAktif) {
+                return back()->with(
+                    'error',
+                    'Jabatan tidak dapat diaktifkan karena '
+                    .'kelompok jabatan tidak aktif.'
+                );
+            }
+
+            // 5. Pastikan level asesmen masih aktif.
+            $levelAktif = $jabatanTerkunci
+                ->levelAsesmen()
+                ->where('is_active', true)
+                ->exists();
+
+            if (! $levelAktif) {
+                return back()->with(
+                    'error',
+                    'Jabatan tidak dapat diaktifkan karena '
+                    .'level asesmen tidak aktif.'
+                );
+            }
+
+            // 6. Validasi pemetaan kelompok dan level asesmen.
+            try {
+                $this->validatePemetaan(
+                    (int) $jabatanTerkunci->kelompok_jabatan_id,
+                    (int) $jabatanTerkunci->level_asesmen_id
+                );
+            } catch (ValidationException $exception) {
+                return back()->with(
+                    'error',
+                    'Jabatan tidak dapat diaktifkan karena '
+                    .'pemetaan kelompok dan level asesmen tidak valid.'
+                );
+            }
+
+            // 7. Aktifkan kembali jabatan.
+            $jabatanTerkunci->update([
+                'is_active' => $statusTujuan,
+            ]);
+
+            return back()->with(
+                'success',
+                'Jabatan berhasil diaktifkan.'
+            );
+
+        }, 3);
     }
 
     /**

@@ -1752,4 +1752,698 @@ class JabatanTest extends TestCase
             ...$payload,
         ]);
     }
+
+    public function test_unused_jabatan_can_be_deactivated(): void
+    {
+        $this->loginAsAdmin();
+
+        $referensi = $this->buatDataReferensi();
+
+        $jabatan = Jabatan::create([
+            ...$this->dataJabatanValid($referensi),
+            'is_active' => true,
+        ]);
+
+        $response = $this
+            ->from(route('jabatans.index'))
+            ->patch(
+                route('jabatans.toggle-status', $jabatan),
+                ['is_active' => '0']
+            );
+
+        $response->assertRedirect(route('jabatans.index'));
+
+        $response->assertSessionHasNoErrors();
+
+        $response->assertSessionHas(
+            'success',
+            'Jabatan berhasil dinonaktifkan.'
+        );
+
+        $this->assertDatabaseHas('jabatan', [
+            'id' => $jabatan->id,
+            'is_active' => false,
+        ]);
+
+        $this->assertDatabaseCount('jabatan', 1);
+
+        $this->assertDatabaseCount('riwayat_jabatan_pns', 0);
+    }
+
+    public function test_jabatan_with_previous_history_can_be_deactivated(): void
+    {
+        $this->loginAsAdmin();
+
+        $referensi = $this->buatDataReferensi();
+
+        $jabatan = Jabatan::create([
+            ...$this->dataJabatanValid($referensi),
+            'is_active' => true,
+        ]);
+
+        $opdId = $this->buatOpdDetailJabatan();
+
+        $pegawai = $this->buatRiwayatDetailJabatan(
+            $jabatan,
+            $opdId,
+            1,
+            false
+        );
+
+        $response = $this
+            ->from(route('jabatans.show', $jabatan))
+            ->patch(
+                route('jabatans.toggle-status', $jabatan),
+                ['is_active' => '0']
+            );
+
+        $response->assertRedirect(
+            route('jabatans.show', $jabatan)
+        );
+
+        $response->assertSessionHas(
+            'success',
+            'Jabatan berhasil dinonaktifkan.'
+        );
+
+        $this->assertDatabaseHas('jabatan', [
+            'id' => $jabatan->id,
+            'is_active' => false,
+        ]);
+
+        $this->assertDatabaseHas('riwayat_jabatan_pns', [
+            'pns_id' => $pegawai->id,
+            'jabatan_id' => $jabatan->id,
+            'opd_id' => $opdId,
+            'tmt_jabatan' => '2024-01-01',
+            'tanggal_selesai' => '2024-12-31',
+            'is_current' => false,
+        ]);
+
+        $this->assertDatabaseCount('riwayat_jabatan_pns', 1);
+    }
+
+    public function test_jabatan_used_by_six_pns_cannot_be_deactivated(): void
+    {
+        $this->loginAsAdmin();
+
+        $referensi = $this->buatDataReferensi();
+
+        $jabatan = Jabatan::create([
+            ...$this->dataJabatanValid($referensi),
+            'is_active' => true,
+        ]);
+
+        $opdId = $this->buatOpdDetailJabatan();
+
+        for ($nomor = 1; $nomor <= 6; $nomor++) {
+            $this->buatRiwayatDetailJabatan(
+                $jabatan,
+                $opdId,
+                $nomor,
+                true
+            );
+        }
+
+        $this->assertSame(
+            6,
+            $jabatan->riwayatJabatan()
+                ->where('is_current', true)
+                ->count()
+        );
+
+        $response = $this
+            ->from(route('jabatans.index'))
+            ->patch(
+                route('jabatans.toggle-status', $jabatan),
+                ['is_active' => '0']
+            );
+
+        $response->assertRedirect(route('jabatans.index'));
+
+        $response->assertSessionHas(
+            'error',
+            'Jabatan tidak dapat dinonaktifkan karena '
+            .'masih digunakan oleh PNS sebagai jabatan aktif.'
+        );
+
+        $this->assertDatabaseHas('jabatan', [
+            'id' => $jabatan->id,
+            'is_active' => true,
+        ]);
+
+        $this->assertDatabaseCount('riwayat_jabatan_pns', 6);
+
+        $this->assertSame(
+            6,
+            $jabatan->riwayatJabatan()
+                ->where('opd_id', $opdId)
+                ->where('is_current', true)
+                ->count()
+        );
+
+        $this->assertDatabaseCount('pns', 6);
+    }
+
+    public function test_jabatan_with_valid_references_can_be_reactivated(): void
+    {
+        $this->loginAsAdmin();
+
+        $referensi = $this->buatDataReferensi();
+
+        $data = $this->dataJabatanValid($referensi);
+
+        $jabatan = Jabatan::create([
+            ...$data,
+            'is_active' => false,
+        ]);
+
+        $opdId = $this->buatOpdDetailJabatan();
+
+        $pegawai = $this->buatRiwayatDetailJabatan(
+            $jabatan,
+            $opdId,
+            1,
+            false
+        );
+
+        $response = $this
+            ->from(route('jabatans.show', $jabatan))
+            ->patch(
+                route('jabatans.toggle-status', $jabatan),
+                ['is_active' => '1']
+            );
+
+        $response->assertRedirect(
+            route('jabatans.show', $jabatan)
+        );
+
+        $response->assertSessionHasNoErrors();
+
+        $response->assertSessionHas(
+            'success',
+            'Jabatan berhasil diaktifkan.'
+        );
+
+        $this->assertDatabaseHas('jabatan', [
+            'id' => $jabatan->id,
+            ...$data,
+            'is_active' => true,
+        ]);
+
+        $this->assertDatabaseHas('riwayat_jabatan_pns', [
+            'pns_id' => $pegawai->id,
+            'jabatan_id' => $jabatan->id,
+            'tanggal_selesai' => '2024-12-31',
+            'is_current' => false,
+        ]);
+
+        $this->assertDatabaseCount('riwayat_jabatan_pns', 1);
+    }
+
+    public function test_jabatan_with_incomplete_references_cannot_be_activated(): void
+    {
+        $this->loginAsAdmin();
+
+        $referensi = $this->buatDataReferensi();
+
+        $skenario = [
+            [
+                'kelompok_jabatan_id' => null,
+            ],
+            [
+                'level_asesmen_id' => null,
+            ],
+            [
+                'kelompok_jabatan_id' => null,
+                'level_asesmen_id' => null,
+            ],
+        ];
+
+        foreach ($skenario as $index => $perubahan) {
+            $jabatan = Jabatan::create([
+                ...$this->dataJabatanValid(
+                    $referensi,
+                    [
+                        ...$perubahan,
+                        'kode' => 'TEST-JAB-INCOMPLETE-'.$index,
+                    ]
+                ),
+                'is_active' => false,
+            ]);
+
+            $response = $this
+                ->from(route('jabatans.index'))
+                ->patch(
+                    route('jabatans.toggle-status', $jabatan),
+                    ['is_active' => '1']
+                );
+
+            $response->assertRedirect(route('jabatans.index'));
+
+            $response->assertSessionHas(
+                'error',
+                'Jabatan tidak dapat diaktifkan karena '
+                .'referensi kelompok atau level asesmen belum lengkap.'
+            );
+
+            $this->assertDatabaseHas('jabatan', [
+                'id' => $jabatan->id,
+                'is_active' => false,
+                ...$perubahan,
+            ]);
+        }
+
+        $this->assertDatabaseCount('jabatan', 3);
+    }
+
+    public function test_jabatan_with_inactive_kelompok_cannot_be_activated(): void
+    {
+        $this->loginAsAdmin();
+
+        $referensi = $this->buatDataReferensi();
+
+        $data = $this->dataJabatanValid($referensi);
+
+        $jabatan = Jabatan::create([
+            ...$data,
+            'is_active' => false,
+        ]);
+
+        DB::table('kelompok_jabatan')
+            ->where('id', $referensi['pelaksana'])
+            ->update([
+                'is_active' => false,
+            ]);
+
+        $response = $this
+            ->from(route('jabatans.index'))
+            ->patch(
+                route('jabatans.toggle-status', $jabatan),
+                ['is_active' => '1']
+            );
+
+        $response->assertRedirect(route('jabatans.index'));
+
+        $response->assertSessionHas(
+            'error',
+            'Jabatan tidak dapat diaktifkan karena '
+            .'kelompok jabatan tidak aktif.'
+        );
+
+        $this->assertDatabaseHas('jabatan', [
+            'id' => $jabatan->id,
+            ...$data,
+            'is_active' => false,
+        ]);
+
+        $this->assertDatabaseHas('kelompok_jabatan', [
+            'id' => $referensi['pelaksana'],
+            'is_active' => false,
+        ]);
+    }
+
+    public function test_jabatan_with_inactive_level_cannot_be_activated(): void
+    {
+        $this->loginAsAdmin();
+
+        $referensi = $this->buatDataReferensi();
+
+        $data = $this->dataJabatanValid($referensi);
+
+        $jabatan = Jabatan::create([
+            ...$data,
+            'is_active' => false,
+        ]);
+
+        DB::table('level_asesmen')
+            ->where('id', $referensi['level_1'])
+            ->update([
+                'is_active' => false,
+            ]);
+
+        $response = $this
+            ->from(route('jabatans.index'))
+            ->patch(
+                route('jabatans.toggle-status', $jabatan),
+                ['is_active' => '1']
+            );
+
+        $response->assertRedirect(route('jabatans.index'));
+
+        $response->assertSessionHas(
+            'error',
+            'Jabatan tidak dapat diaktifkan karena '
+            .'level asesmen tidak aktif.'
+        );
+
+        $this->assertDatabaseHas('jabatan', [
+            'id' => $jabatan->id,
+            ...$data,
+            'is_active' => false,
+        ]);
+
+        $this->assertDatabaseHas('level_asesmen', [
+            'id' => $referensi['level_1'],
+            'is_active' => false,
+        ]);
+    }
+
+    public function test_jabatan_with_invalid_mapping_cannot_be_activated(): void
+    {
+        $this->loginAsAdmin();
+
+        $referensi = $this->buatDataReferensi();
+
+        // Skenario 1: Kombinasi pemetaan tidak tersedia.
+        $jabatanTanpaPemetaan = Jabatan::create([
+            ...$this->dataJabatanValid($referensi, [
+                'kode' => 'TEST-JAB-NO-MAPPING',
+                'level_asesmen_id' => $referensi['level_5'],
+            ]),
+            'is_active' => false,
+        ]);
+
+        // Skenario 2: Pemetaan tersedia tetapi nonaktif.
+        $jabatanPemetaanNonaktif = Jabatan::create([
+            ...$this->dataJabatanValid($referensi, [
+                'kode' => 'TEST-JAB-INACTIVE-MAPPING',
+            ]),
+            'is_active' => false,
+        ]);
+
+        DB::table('pemetaan_level_asesmen')
+            ->where(
+                'kelompok_jabatan_id',
+                $referensi['pelaksana']
+            )
+            ->where(
+                'level_asesmen_id',
+                $referensi['level_1']
+            )
+            ->update([
+                'is_active' => false,
+            ]);
+
+        foreach ([
+            $jabatanTanpaPemetaan,
+            $jabatanPemetaanNonaktif,
+        ] as $jabatan) {
+            $response = $this
+                ->from(route('jabatans.index'))
+                ->patch(
+                    route('jabatans.toggle-status', $jabatan),
+                    ['is_active' => '1']
+                );
+
+            $response->assertRedirect(route('jabatans.index'));
+
+            $response->assertSessionHas(
+                'error',
+                'Jabatan tidak dapat diaktifkan karena '
+                .'pemetaan kelompok dan level asesmen tidak valid.'
+            );
+
+            $this->assertDatabaseHas('jabatan', [
+                'id' => $jabatan->id,
+                'kelompok_jabatan_id' => $jabatan->kelompok_jabatan_id,
+                'level_asesmen_id' => $jabatan->level_asesmen_id,
+                'is_active' => false,
+            ]);
+        }
+
+        $this->assertDatabaseCount('jabatan', 2);
+    }
+
+    public function test_repeated_deactivation_request_is_idempotent(): void
+    {
+        $this->loginAsAdmin();
+
+        $referensi = $this->buatDataReferensi();
+
+        $jabatan = Jabatan::create([
+            ...$this->dataJabatanValid($referensi),
+            'is_active' => true,
+        ]);
+
+        $waktuAwal = $jabatan->fresh()->getRawOriginal('updated_at');
+
+        try {
+            $this->travel(1)->minutes();
+
+            // Request pertama: perubahan status.
+            $response = $this
+                ->from(route('jabatans.index'))
+                ->patch(
+                    route('jabatans.toggle-status', $jabatan),
+                    ['is_active' => '0']
+                );
+
+            $response->assertRedirect(route('jabatans.index'));
+
+            $response->assertSessionHas(
+                'success',
+                'Jabatan berhasil dinonaktifkan.'
+            );
+
+            $jabatan->refresh();
+
+            $this->assertFalse($jabatan->is_active);
+
+            $waktuDeaktivasi = $jabatan->getRawOriginal('updated_at');
+
+            $this->assertNotSame(
+                $waktuAwal,
+                $waktuDeaktivasi
+            );
+
+            $this->travel(1)->minutes();
+
+            // Request kedua: status tujuan yang sama.
+            $response = $this
+                ->from(route('jabatans.index'))
+                ->patch(
+                    route('jabatans.toggle-status', $jabatan),
+                    ['is_active' => '0']
+                );
+
+            $response->assertRedirect(route('jabatans.index'));
+
+            $response->assertSessionHas(
+                'success',
+                'Jabatan sudah dalam status nonaktif.'
+            );
+
+            $jabatan->refresh();
+
+            $this->assertFalse($jabatan->is_active);
+
+            $this->assertSame(
+                $waktuDeaktivasi,
+                $jabatan->getRawOriginal('updated_at')
+            );
+
+            $this->assertDatabaseCount('jabatan', 1);
+        } finally {
+            $this->travelBack();
+        }
+    }
+
+    public function test_repeated_activation_request_is_idempotent(): void
+    {
+        $this->loginAsAdmin();
+
+        $referensi = $this->buatDataReferensi();
+
+        $jabatan = Jabatan::create([
+            ...$this->dataJabatanValid($referensi),
+            'is_active' => false,
+        ]);
+
+        $waktuAwal = $jabatan->fresh()->getRawOriginal('updated_at');
+
+        try {
+            $this->travel(1)->minutes();
+
+            // Request pertama: aktivasi jabatan.
+            $response = $this
+                ->from(route('jabatans.show', $jabatan))
+                ->patch(
+                    route('jabatans.toggle-status', $jabatan),
+                    ['is_active' => '1']
+                );
+
+            $response->assertRedirect(
+                route('jabatans.show', $jabatan)
+            );
+
+            $response->assertSessionHas(
+                'success',
+                'Jabatan berhasil diaktifkan.'
+            );
+
+            $jabatan->refresh();
+
+            $this->assertTrue($jabatan->is_active);
+
+            $waktuAktivasi = $jabatan->getRawOriginal('updated_at');
+
+            $this->assertNotSame(
+                $waktuAwal,
+                $waktuAktivasi
+            );
+
+            $this->travel(1)->minutes();
+
+            // Request kedua: status tujuan yang sama.
+            $response = $this
+                ->from(route('jabatans.show', $jabatan))
+                ->patch(
+                    route('jabatans.toggle-status', $jabatan),
+                    ['is_active' => '1']
+                );
+
+            $response->assertRedirect(
+                route('jabatans.show', $jabatan)
+            );
+
+            $response->assertSessionHas(
+                'success',
+                'Jabatan sudah dalam status aktif.'
+            );
+
+            $jabatan->refresh();
+
+            $this->assertTrue($jabatan->is_active);
+
+            $this->assertSame(
+                $waktuAktivasi,
+                $jabatan->getRawOriginal('updated_at')
+            );
+
+            $this->assertDatabaseCount('jabatan', 1);
+        } finally {
+            $this->travelBack();
+        }
+    }
+
+    public function test_invalid_target_status_is_rejected(): void
+    {
+        $this->loginAsAdmin();
+
+        $referensi = $this->buatDataReferensi();
+
+        $jabatan = Jabatan::create([
+            ...$this->dataJabatanValid($referensi),
+            'is_active' => true,
+        ]);
+
+        $waktuAwal = $jabatan->fresh()->getRawOriginal('updated_at');
+
+        $skenario = [
+            [],
+            ['is_active' => null],
+            ['is_active' => ''],
+            ['is_active' => '2'],
+            ['is_active' => 'aktif'],
+            ['is_active' => ['0']],
+        ];
+
+        try {
+            $this->travel(1)->minutes();
+
+            foreach ($skenario as $payload) {
+                $response = $this
+                    ->from(route('jabatans.index'))
+                    ->patch(
+                        route('jabatans.toggle-status', $jabatan),
+                        $payload
+                    );
+
+                $response->assertRedirect(route('jabatans.index'));
+
+                $response->assertSessionHasErrors('is_active');
+
+                $jabatan->refresh();
+
+                $this->assertTrue($jabatan->is_active);
+
+                $this->assertSame(
+                    $waktuAwal,
+                    $jabatan->getRawOriginal('updated_at')
+                );
+            }
+
+            $this->assertDatabaseCount('jabatan', 1);
+        } finally {
+            $this->travelBack();
+        }
+    }
+
+    public function test_unauthorized_users_cannot_change_jabatan_status(): void
+    {
+        $referensi = $this->buatDataReferensi();
+
+        $jabatan = Jabatan::create([
+            ...$this->dataJabatanValid($referensi),
+            'is_active' => true,
+        ]);
+
+        $waktuAwal = $jabatan->fresh()->getRawOriginal('updated_at');
+
+        try {
+            $this->travel(1)->minutes();
+
+            // Skenario 1: Pengguna belum login.
+            $response = $this->patch(
+                route('jabatans.toggle-status', $jabatan),
+                ['is_active' => '0']
+            );
+
+            $response->assertRedirect(route('login'));
+
+            $jabatan->refresh();
+
+            $this->assertTrue($jabatan->is_active);
+
+            $this->assertSame(
+                $waktuAwal,
+                $jabatan->getRawOriginal('updated_at')
+            );
+
+            // Skenario 2: Pengguna dengan role PNS.
+            $role = Role::firstOrCreate(
+                ['kode' => 'pns'],
+                ['nama' => 'PNS']
+            );
+
+            $user = User::factory()->create([
+                'is_active' => true,
+            ]);
+
+            $user->roles()->attach($role->id);
+
+            $this->actingAs($user);
+
+            $response = $this->patch(
+                route('jabatans.toggle-status', $jabatan),
+                ['is_active' => '0']
+            );
+
+            $response->assertForbidden();
+
+            $jabatan->refresh();
+
+            $this->assertTrue($jabatan->is_active);
+
+            $this->assertSame(
+                $waktuAwal,
+                $jabatan->getRawOriginal('updated_at')
+            );
+
+            $this->assertDatabaseCount('jabatan', 1);
+        } finally {
+            $this->travelBack();
+        }
+    }
 }
