@@ -2446,4 +2446,88 @@ class JabatanTest extends TestCase
             $this->travelBack();
         }
     }
+
+    public function test_create_form_handles_invalid_array_input(): void
+    {
+        $this->loginAsAdmin();
+
+        $referensi = $this->buatDataReferensi();
+
+        $data = $this->dataJabatanValid($referensi, [
+            'kode' => ['TEST-INVALID'],
+            'nama' => ['Jabatan Invalid'],
+            'kelompok_jabatan_id' => [1],
+            'level_asesmen_id' => [1],
+        ]);
+
+        $response = $this
+            ->from(route('jabatans.create'))
+            ->post(route('jabatans.store'), $data);
+
+        $response->assertRedirect(route('jabatans.create'));
+
+        $response->assertSessionHasErrors([
+            'kode',
+            'nama',
+            'kelompok_jabatan_id',
+            'level_asesmen_id',
+        ]);
+
+        // Pastikan Blade dapat menampilkan kembali formulir.
+        $this->get(route('jabatans.create'))
+            ->assertOk()
+            ->assertViewIs('jabatans.create');
+
+        // Pastikan data tidak tersimpan.
+        $this->assertDatabaseCount('jabatan', 0);
+    }
+
+    public function test_edit_form_handles_invalid_array_input(): void
+    {
+        $this->loginAsAdmin();
+
+        $referensi = $this->buatDataReferensi();
+
+        $jabatan = Jabatan::create([
+            ...$this->dataJabatanValid($referensi),
+            'is_active' => true,
+        ]);
+
+        $dataAwal = $jabatan->fresh()->getAttributes();
+
+        $data = [
+            'kode' => ['TEST-INVALID'],
+            'nama' => ['Jabatan Invalid'],
+            'kelompok_jabatan_id' => [1],
+            'level_asesmen_id' => [1],
+        ];
+
+        $response = $this
+            ->from(route('jabatans.edit', $jabatan))
+            ->put(route('jabatans.update', $jabatan), $data);
+
+        $response->assertRedirect(
+            route('jabatans.edit', $jabatan)
+        );
+
+        $response->assertSessionHasErrors([
+            'kode',
+            'nama',
+            'kelompok_jabatan_id',
+            'level_asesmen_id',
+        ]);
+
+        // Pastikan Blade dapat menampilkan kembali formulir.
+        $this->get(route('jabatans.edit', $jabatan))
+            ->assertOk()
+            ->assertViewIs('jabatans.edit');
+
+        // Pastikan seluruh atribut jabatan tetap utuh.
+        $this->assertSame(
+            $dataAwal,
+            $jabatan->fresh()->getAttributes()
+        );
+
+        $this->assertDatabaseCount('jabatan', 1);
+    }
 }

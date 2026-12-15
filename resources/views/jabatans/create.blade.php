@@ -4,6 +4,28 @@
 @section('title', 'Tambah Jabatan')
 
 @section('content')
+    @php
+        $nilaiKode = old('kode');
+        $nilaiNama = old('nama');
+        $nilaiKelompok = old('kelompok_jabatan_id');
+        $nilaiLevel = old('level_asesmen_id');
+
+        $kodeInput = is_string($nilaiKode)
+            ? $nilaiKode
+            : '';
+
+        $namaInput = is_string($nilaiNama)
+            ? $nilaiNama
+            : '';
+
+        $kelompokInput = is_scalar($nilaiKelompok)
+            ? (string) $nilaiKelompok
+            : '';
+
+        $levelInput = is_scalar($nilaiLevel)
+            ? (string) $nilaiLevel
+            : '';
+    @endphp
 
     {{-- Breadcrumb --}}
     <nav aria-label="breadcrumb">
@@ -69,7 +91,7 @@
                                id="kode"
                                name="kode"
                                class="form-control @error('kode') is-invalid @enderror"
-                               value="{{ old('kode') }}"
+                               value="{{ $kodeInput }}"
                                maxlength="100"
                                placeholder="Masukkan kode jabatan"
                                required>
@@ -94,7 +116,7 @@
                                id="nama"
                                name="nama"
                                class="form-control @error('nama') is-invalid @enderror"
-                               value="{{ old('nama') }}"
+                               value="{{ $namaInput }}"
                                maxlength="255"
                                placeholder="Masukkan nama jabatan"
                                required>
@@ -128,7 +150,7 @@
                             @foreach ($kelompokJabatan as $kelompok)
 
                                 <option value="{{ $kelompok->id }}"
-                                    @selected((string) old('kelompok_jabatan_id') === (string) $kelompok->id)>
+                                    @selected($kelompokInput === (string) $kelompok->id)>
 
                                     {{ $kelompok->nama }}
 
@@ -278,7 +300,7 @@
             const levelHelp = document.getElementById('levelHelp');
             const btnSimpan = document.getElementById('btnSimpan');
 
-            const oldLevel = {{ Illuminate\Support\Js::from(old('level_asesmen_id', '')) }};
+            const oldLevel = {{ Illuminate\Support\Js::from($levelInput) }};
 
             function tambahOpsi(value, label) {
 

@@ -5,6 +5,9 @@
 @section('content')
 
     @php
+        $nilaiKode = old('kode', $jabatan->kode);
+        $nilaiNama = old('nama', $jabatan->nama);
+
         $nilaiKelompok = old(
             'kelompok_jabatan_id',
             $jabatan->kelompok_jabatan_id
@@ -14,6 +17,14 @@
             'level_asesmen_id',
             $jabatan->level_asesmen_id
         );
+
+        $kodeInput = is_string($nilaiKode)
+            ? $nilaiKode
+            : '';
+
+        $namaInput = is_string($nilaiNama)
+            ? $nilaiNama
+            : '';
 
         $kelompokInput = is_scalar($nilaiKelompok)
             ? (string) $nilaiKelompok
@@ -205,7 +216,7 @@
                            id="kode"
                            name="kode"
                            class="form-control @error('kode') is-invalid @enderror"
-                           value="{{ $sudahDigunakan ? $jabatan->kode : old('kode', $jabatan->kode) }}"
+                           value="{{ $sudahDigunakan ? $jabatan->kode : $kodeInput }}"
                            maxlength="100"
                            @readonly($sudahDigunakan)
                            required>
@@ -238,7 +249,7 @@
                            id="nama"
                            name="nama"
                            class="form-control @error('nama') is-invalid @enderror"
-                           value="{{ $sudahDigunakan ? $jabatan->nama : old('nama', $jabatan->nama) }}"
+                           value="{{ $sudahDigunakan ? $jabatan->nama : $namaInput }}"
                            maxlength="255"
                            @readonly($sudahDigunakan)
                            required>
@@ -509,7 +520,7 @@
 
     @push('scripts')
 
-        @php
+            @php
             $pemetaanLevel = $kelompokJabatan->mapWithKeys(function ($kelompok) {
                 return [
                     $kelompok->id => $kelompok->pemetaanLevel
