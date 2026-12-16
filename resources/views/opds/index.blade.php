@@ -84,14 +84,14 @@
     <!-- Statistik -->
     <div class="row g-3 mb-4">
 
-        <div class="col-sm-6">
+        <div class="col-md-4">
             <div class="card stat-card shadow-sm">
                 <div class="card-body p-4">
 
                     <i class="bi bi-building stat-icon"></i>
 
                     <h2 class="fw-bold mt-2">
-                        {{ $opds->total() }}
+                        {{ $totalOpd }}
                     </h2>
 
                     <p class="text-muted mb-0">
@@ -102,20 +102,36 @@
             </div>
         </div>
 
-        <div class="col-sm-6">
+        <div class="col-md-4">
             <div class="card stat-card shadow-sm">
                 <div class="card-body p-4">
 
                     <i class="bi bi-check-circle stat-icon"></i>
 
                     <h2 class="fw-bold mt-2">
-                        {{ $opds->getCollection()
-                            ->where('is_active', true)
-                            ->count() }}
+                        {{ $opdAktif }}
                     </h2>
 
                     <p class="text-muted mb-0">
-                        OPD Aktif pada Halaman Ini
+                        OPD Aktif
+                    </p>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card stat-card shadow-sm">
+                <div class="card-body p-4">
+
+                    <i class="bi bi-x-circle stat-icon"></i>
+
+                    <h2 class="fw-bold mt-2">
+                        {{ $opdNonaktif }}
+                    </h2>
+
+                    <p class="text-muted mb-0">
+                        OPD Nonaktif
                     </p>
 
                 </div>

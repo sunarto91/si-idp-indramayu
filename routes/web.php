@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\JabatanController;
 use App\Http\Controllers\OpdController;
 use App\Http\Controllers\OpdExportController;
 use App\Http\Controllers\OpdImportController;
@@ -123,6 +124,29 @@ Route::middleware(['auth', 'active.user'])->group(function () {
             // 5. Memperbarui identitas PNS
             Route::put('/pns/{pn}', [PnsController::class, 'update'])
                 ->name('pns.update');
+
+        });
+
+
+        /*
+    |--------------------------------------------------------------------------
+    | Master Jabatan — Super Admin dan Operator
+    |--------------------------------------------------------------------------
+    */
+
+    Route::middleware('role:super_admin,operator')
+        ->group(function () {
+
+            // Mengaktifkan atau menonaktifkan jabatan.
+            Route::patch('/jabatans/{jabatan}/toggle-status', [
+                JabatanController::class,
+                'toggleStatus',
+            ])->name('jabatans.toggle-status');
+
+            // CRUD Master Jabatan tanpa penghapusan permanen.
+            Route::resource('jabatans', JabatanController::class)
+                ->parameters(['jabatans' => 'jabatan'])
+                ->except(['destroy']);
 
         });
 
