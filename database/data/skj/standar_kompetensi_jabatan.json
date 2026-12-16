@@ -1,0 +1,592 @@
+{
+  "metadata": {
+    "versi": "1.0",
+    "cakupan": "Manajerial dan sosial kultural",
+    "status": "draft"
+  },
+  "standar_kompetensi_jabatan": [
+    {
+      "kode": "REF-JPT-PRATAMA-2026-V1",
+      "nama": "SKJ Referensi JPT Pratama",
+      "jenis_standar": "referensi",
+      "kode_kelompok_jabatan": "JPT",
+      "jenjang": "JPT Pratama",
+      "versi": 1,
+      "sumber_regulasi": "KepmenPANRB Nomor SKJ.5 Tahun 2026",
+      "referensi_lampiran": "Lampiran III, halaman PDF 1450–1452; Lampiran IV, halaman PDF 1459",
+      "tanggal_berlaku": "2026-06-08",
+      "tanggal_berakhir": null,
+      "status_verifikasi": "draft",
+      "is_active": false,
+      "keterangan": "Referensi manajerial dan sosial kultural; verifikasi keberlakuan dan SKJ lokal sebelum aktivasi.",
+      "detail": [
+        {
+          "kode_kompetensi": "M.01",
+          "level": 4
+        },
+        {
+          "kode_kompetensi": "M.02",
+          "level": 4
+        },
+        {
+          "kode_kompetensi": "M.03",
+          "level": 4
+        },
+        {
+          "kode_kompetensi": "M.04",
+          "level": 4
+        },
+        {
+          "kode_kompetensi": "M.05",
+          "level": 4
+        },
+        {
+          "kode_kompetensi": "M.06",
+          "level": 4
+        },
+        {
+          "kode_kompetensi": "M.07",
+          "level": 4
+        },
+        {
+          "kode_kompetensi": "M.08",
+          "level": 4
+        },
+        {
+          "kode_kompetensi": "SK.01",
+          "level": 4
+        }
+      ]
+    },
+    {
+      "kode": "REF-ADMINISTRATOR-2026-V1",
+      "nama": "SKJ Referensi Administrator",
+      "jenis_standar": "referensi",
+      "kode_kelompok_jabatan": "ADMINISTRATOR",
+      "jenjang": "Administrator",
+      "versi": 1,
+      "sumber_regulasi": "KepmenPANRB Nomor SKJ.5 Tahun 2026",
+      "referensi_lampiran": "Lampiran III, halaman PDF 1453–1455; Lampiran IV, halaman PDF 1459",
+      "tanggal_berlaku": "2026-06-08",
+      "tanggal_berakhir": null,
+      "status_verifikasi": "draft",
+      "is_active": false,
+      "keterangan": "Referensi manajerial dan sosial kultural; verifikasi keberlakuan dan SKJ lokal sebelum aktivasi.",
+      "detail": [
+        {
+          "kode_kompetensi": "M.01",
+          "level": 3
+        },
+        {
+          "kode_kompetensi": "M.02",
+          "level": 3
+        },
+        {
+          "kode_kompetensi": "M.03",
+          "level": 3
+        },
+        {
+          "kode_kompetensi": "M.04",
+          "level": 3
+        },
+        {
+          "kode_kompetensi": "M.05",
+          "level": 3
+        },
+        {
+          "kode_kompetensi": "M.06",
+          "level": 3
+        },
+        {
+          "kode_kompetensi": "M.07",
+          "level": 3
+        },
+        {
+          "kode_kompetensi": "M.08",
+          "level": 3
+        },
+        {
+          "kode_kompetensi": "SK.01",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "kode": "REF-PENGAWAS-2026-V1",
+      "nama": "SKJ Referensi Pengawas",
+      "jenis_standar": "referensi",
+      "kode_kelompok_jabatan": "PENGAWAS",
+      "jenjang": "Pengawas",
+      "versi": 1,
+      "sumber_regulasi": "KepmenPANRB Nomor SKJ.5 Tahun 2026",
+      "referensi_lampiran": "Lampiran III, halaman PDF 1456–1458; Lampiran IV, halaman PDF 1460",
+      "tanggal_berlaku": "2026-06-08",
+      "tanggal_berakhir": null,
+      "status_verifikasi": "draft",
+      "is_active": false,
+      "keterangan": "Referensi manajerial dan sosial kultural; verifikasi keberlakuan dan SKJ lokal sebelum aktivasi.",
+      "detail": [
+        {
+          "kode_kompetensi": "M.01",
+          "level": 2
+        },
+        {
+          "kode_kompetensi": "M.02",
+          "level": 2
+        },
+        {
+          "kode_kompetensi": "M.03",
+          "level": 2
+        },
+        {
+          "kode_kompetensi": "M.04",
+          "level": 2
+        },
+        {
+          "kode_kompetensi": "M.05",
+          "level": 2
+        },
+        {
+          "kode_kompetensi": "M.06",
+          "level": 2
+        },
+        {
+          "kode_kompetensi": "M.07",
+          "level": 2
+        },
+        {
+          "kode_kompetensi": "M.08",
+          "level": 2
+        },
+        {
+          "kode_kompetensi": "SK.01",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "kode": "REF-PELAKSANA-2017-V1",
+      "nama": "SKJ Referensi Pelaksana",
+      "jenis_standar": "referensi",
+      "kode_kelompok_jabatan": "PELAKSANA",
+      "jenjang": "Pelaksana",
+      "versi": 1,
+      "sumber_regulasi": "PermenPANRB Nomor 38 Tahun 2017",
+      "referensi_lampiran": "Lampiran IV, halaman 74–76",
+      "tanggal_berlaku": "2017-12-28",
+      "tanggal_berakhir": null,
+      "status_verifikasi": "draft",
+      "is_active": false,
+      "keterangan": "Referensi manajerial dan sosial kultural; verifikasi keberlakuan dan SKJ lokal sebelum aktivasi.",
+      "detail": [
+        {
+          "kode_kompetensi": "M.01",
+          "level": 1
+        },
+        {
+          "kode_kompetensi": "M.02",
+          "level": 1
+        },
+        {
+          "kode_kompetensi": "M.03",
+          "level": 1
+        },
+        {
+          "kode_kompetensi": "M.04",
+          "level": 1
+        },
+        {
+          "kode_kompetensi": "M.05",
+          "level": 1
+        },
+        {
+          "kode_kompetensi": "M.06",
+          "level": 1
+        },
+        {
+          "kode_kompetensi": "M.07",
+          "level": 1
+        },
+        {
+          "kode_kompetensi": "M.08",
+          "level": 1
+        },
+        {
+          "kode_kompetensi": "SK.01",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "kode": "REF-JF-AHLI-UTAMA-2017-V1",
+      "nama": "SKJ Referensi JF Ahli Utama",
+      "jenis_standar": "referensi",
+      "kode_kelompok_jabatan": "JF_UTAMA",
+      "jenjang": "JF Ahli Utama",
+      "versi": 1,
+      "sumber_regulasi": "PermenPANRB Nomor 38 Tahun 2017",
+      "referensi_lampiran": "Lampiran IV, halaman 77–80",
+      "tanggal_berlaku": "2017-12-28",
+      "tanggal_berakhir": null,
+      "status_verifikasi": "draft",
+      "is_active": false,
+      "keterangan": "Referensi manajerial dan sosial kultural; verifikasi keberlakuan dan SKJ lokal sebelum aktivasi.",
+      "detail": [
+        {
+          "kode_kompetensi": "M.01",
+          "level": 5
+        },
+        {
+          "kode_kompetensi": "M.02",
+          "level": 4
+        },
+        {
+          "kode_kompetensi": "M.03",
+          "level": 4
+        },
+        {
+          "kode_kompetensi": "M.04",
+          "level": 4
+        },
+        {
+          "kode_kompetensi": "M.05",
+          "level": 4
+        },
+        {
+          "kode_kompetensi": "M.06",
+          "level": 4
+        },
+        {
+          "kode_kompetensi": "M.07",
+          "level": 4
+        },
+        {
+          "kode_kompetensi": "M.08",
+          "level": 4
+        },
+        {
+          "kode_kompetensi": "SK.01",
+          "level": 5
+        }
+      ]
+    },
+    {
+      "kode": "REF-JF-AHLI-MADYA-2017-V1",
+      "nama": "SKJ Referensi JF Ahli Madya",
+      "jenis_standar": "referensi",
+      "kode_kelompok_jabatan": "JF_MADYA",
+      "jenjang": "JF Ahli Madya",
+      "versi": 1,
+      "sumber_regulasi": "PermenPANRB Nomor 38 Tahun 2017",
+      "referensi_lampiran": "Lampiran IV, halaman 81–84",
+      "tanggal_berlaku": "2017-12-28",
+      "tanggal_berakhir": null,
+      "status_verifikasi": "draft",
+      "is_active": false,
+      "keterangan": "Referensi manajerial dan sosial kultural; verifikasi keberlakuan dan SKJ lokal sebelum aktivasi.",
+      "detail": [
+        {
+          "kode_kompetensi": "M.01",
+          "level": 4
+        },
+        {
+          "kode_kompetensi": "M.02",
+          "level": 4
+        },
+        {
+          "kode_kompetensi": "M.03",
+          "level": 4
+        },
+        {
+          "kode_kompetensi": "M.04",
+          "level": 4
+        },
+        {
+          "kode_kompetensi": "M.05",
+          "level": 4
+        },
+        {
+          "kode_kompetensi": "M.06",
+          "level": 4
+        },
+        {
+          "kode_kompetensi": "M.07",
+          "level": 4
+        },
+        {
+          "kode_kompetensi": "M.08",
+          "level": 4
+        },
+        {
+          "kode_kompetensi": "SK.01",
+          "level": 4
+        }
+      ]
+    },
+    {
+      "kode": "REF-JF-AHLI-MUDA-2017-V1",
+      "nama": "SKJ Referensi JF Ahli Muda",
+      "jenis_standar": "referensi",
+      "kode_kelompok_jabatan": "JF_MUDA",
+      "jenjang": "JF Ahli Muda",
+      "versi": 1,
+      "sumber_regulasi": "PermenPANRB Nomor 38 Tahun 2017",
+      "referensi_lampiran": "Lampiran IV, halaman 85–88",
+      "tanggal_berlaku": "2017-12-28",
+      "tanggal_berakhir": null,
+      "status_verifikasi": "draft",
+      "is_active": false,
+      "keterangan": "Referensi manajerial dan sosial kultural; verifikasi keberlakuan dan SKJ lokal sebelum aktivasi.",
+      "detail": [
+        {
+          "kode_kompetensi": "M.01",
+          "level": 3
+        },
+        {
+          "kode_kompetensi": "M.02",
+          "level": 3
+        },
+        {
+          "kode_kompetensi": "M.03",
+          "level": 3
+        },
+        {
+          "kode_kompetensi": "M.04",
+          "level": 3
+        },
+        {
+          "kode_kompetensi": "M.05",
+          "level": 3
+        },
+        {
+          "kode_kompetensi": "M.06",
+          "level": 3
+        },
+        {
+          "kode_kompetensi": "M.07",
+          "level": 3
+        },
+        {
+          "kode_kompetensi": "M.08",
+          "level": 3
+        },
+        {
+          "kode_kompetensi": "SK.01",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "kode": "REF-JF-AHLI-PERTAMA-2017-V1",
+      "nama": "SKJ Referensi JF Ahli Pertama",
+      "jenis_standar": "referensi",
+      "kode_kelompok_jabatan": "JF_PERTAMA",
+      "jenjang": "JF Ahli Pertama",
+      "versi": 1,
+      "sumber_regulasi": "PermenPANRB Nomor 38 Tahun 2017",
+      "referensi_lampiran": "Lampiran IV, halaman 89–91",
+      "tanggal_berlaku": "2017-12-28",
+      "tanggal_berakhir": null,
+      "status_verifikasi": "draft",
+      "is_active": false,
+      "keterangan": "Referensi manajerial dan sosial kultural; verifikasi keberlakuan dan SKJ lokal sebelum aktivasi.",
+      "detail": [
+        {
+          "kode_kompetensi": "M.01",
+          "level": 2
+        },
+        {
+          "kode_kompetensi": "M.02",
+          "level": 2
+        },
+        {
+          "kode_kompetensi": "M.03",
+          "level": 2
+        },
+        {
+          "kode_kompetensi": "M.04",
+          "level": 2
+        },
+        {
+          "kode_kompetensi": "M.05",
+          "level": 2
+        },
+        {
+          "kode_kompetensi": "M.06",
+          "level": 2
+        },
+        {
+          "kode_kompetensi": "M.07",
+          "level": 2
+        },
+        {
+          "kode_kompetensi": "M.08",
+          "level": 2
+        },
+        {
+          "kode_kompetensi": "SK.01",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "kode": "REF-JF-PENYELIA-2017-V1",
+      "nama": "SKJ Referensi JF Penyelia",
+      "jenis_standar": "referensi",
+      "kode_kelompok_jabatan": "JF_PENYELIA",
+      "jenjang": "JF Penyelia",
+      "versi": 1,
+      "sumber_regulasi": "PermenPANRB Nomor 38 Tahun 2017",
+      "referensi_lampiran": "Lampiran IV, halaman 92–95",
+      "tanggal_berlaku": "2017-12-28",
+      "tanggal_berakhir": null,
+      "status_verifikasi": "draft",
+      "is_active": false,
+      "keterangan": "Referensi manajerial dan sosial kultural; verifikasi keberlakuan dan SKJ lokal sebelum aktivasi.",
+      "detail": [
+        {
+          "kode_kompetensi": "M.01",
+          "level": 3
+        },
+        {
+          "kode_kompetensi": "M.02",
+          "level": 3
+        },
+        {
+          "kode_kompetensi": "M.03",
+          "level": 3
+        },
+        {
+          "kode_kompetensi": "M.04",
+          "level": 3
+        },
+        {
+          "kode_kompetensi": "M.05",
+          "level": 3
+        },
+        {
+          "kode_kompetensi": "M.06",
+          "level": 3
+        },
+        {
+          "kode_kompetensi": "M.07",
+          "level": 3
+        },
+        {
+          "kode_kompetensi": "M.08",
+          "level": 3
+        },
+        {
+          "kode_kompetensi": "SK.01",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "kode": "REF-JF-MAHIR-2017-V1",
+      "nama": "SKJ Referensi JF Mahir",
+      "jenis_standar": "referensi",
+      "kode_kelompok_jabatan": "JF_MAHIR",
+      "jenjang": "JF Mahir",
+      "versi": 1,
+      "sumber_regulasi": "PermenPANRB Nomor 38 Tahun 2017",
+      "referensi_lampiran": "Lampiran IV, halaman 96–98",
+      "tanggal_berlaku": "2017-12-28",
+      "tanggal_berakhir": null,
+      "status_verifikasi": "draft",
+      "is_active": false,
+      "keterangan": "Referensi manajerial dan sosial kultural; verifikasi keberlakuan dan SKJ lokal sebelum aktivasi.",
+      "detail": [
+        {
+          "kode_kompetensi": "M.01",
+          "level": 2
+        },
+        {
+          "kode_kompetensi": "M.02",
+          "level": 2
+        },
+        {
+          "kode_kompetensi": "M.03",
+          "level": 2
+        },
+        {
+          "kode_kompetensi": "M.04",
+          "level": 2
+        },
+        {
+          "kode_kompetensi": "M.05",
+          "level": 2
+        },
+        {
+          "kode_kompetensi": "M.06",
+          "level": 2
+        },
+        {
+          "kode_kompetensi": "M.07",
+          "level": 2
+        },
+        {
+          "kode_kompetensi": "M.08",
+          "level": 2
+        },
+        {
+          "kode_kompetensi": "SK.01",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "kode": "REF-JF-TERAMPIL-2017-V1",
+      "nama": "SKJ Referensi JF Terampil",
+      "jenis_standar": "referensi",
+      "kode_kelompok_jabatan": "JF_TERAMPIL",
+      "jenjang": "JF Terampil",
+      "versi": 1,
+      "sumber_regulasi": "PermenPANRB Nomor 38 Tahun 2017",
+      "referensi_lampiran": "Lampiran IV, halaman 99–101",
+      "tanggal_berlaku": "2017-12-28",
+      "tanggal_berakhir": null,
+      "status_verifikasi": "draft",
+      "is_active": false,
+      "keterangan": "Referensi manajerial dan sosial kultural; verifikasi keberlakuan dan SKJ lokal sebelum aktivasi.",
+      "detail": [
+        {
+          "kode_kompetensi": "M.01",
+          "level": 2
+        },
+        {
+          "kode_kompetensi": "M.02",
+          "level": 2
+        },
+        {
+          "kode_kompetensi": "M.03",
+          "level": 1
+        },
+        {
+          "kode_kompetensi": "M.04",
+          "level": 1
+        },
+        {
+          "kode_kompetensi": "M.05",
+          "level": 1
+        },
+        {
+          "kode_kompetensi": "M.06",
+          "level": 1
+        },
+        {
+          "kode_kompetensi": "M.07",
+          "level": 1
+        },
+        {
+          "kode_kompetensi": "M.08",
+          "level": 1
+        },
+        {
+          "kode_kompetensi": "SK.01",
+          "level": 2
+        }
+      ]
+    }
+  ]
+}
