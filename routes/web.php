@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\JabatanController;
+use App\Http\Controllers\KompetensiController;
 use App\Http\Controllers\OpdController;
 use App\Http\Controllers\OpdExportController;
 use App\Http\Controllers\OpdImportController;
@@ -127,8 +128,7 @@ Route::middleware(['auth', 'active.user'])->group(function () {
 
         });
 
-
-        /*
+    /*
     |--------------------------------------------------------------------------
     | Master Jabatan — Super Admin dan Operator
     |--------------------------------------------------------------------------
@@ -147,6 +147,28 @@ Route::middleware(['auth', 'active.user'])->group(function () {
             Route::resource('jabatans', JabatanController::class)
                 ->parameters(['jabatans' => 'jabatan'])
                 ->except(['destroy']);
+
+        });
+    /*
+    |--------------------------------------------------------------------------
+    | Kamus Kompetensi — Super Admin dan Operator
+    |--------------------------------------------------------------------------
+    */
+
+    Route::middleware('role:super_admin,operator')
+        ->group(function () {
+
+            // Menampilkan daftar kamus kompetensi.
+            Route::get('/kompetensi', [
+                KompetensiController::class,
+                'index',
+            ])->name('kompetensi.index');
+
+            // Menampilkan detail kompetensi, level, dan indikator perilaku.
+            Route::get('/kompetensi/{kompetensi}', [
+                KompetensiController::class,
+                'show',
+            ])->name('kompetensi.show');
 
         });
 

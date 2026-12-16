@@ -30,16 +30,35 @@
         </a>
 
 
+
         <a href="{{ route('jabatans.index') }}"
         class="nav-link {{ request()->routeIs('jabatans.*') ? 'active' : '' }}">
             <i class="bi bi-briefcase me-2"></i>
             Master Jabatan
         </a>
 
+        {{-- Kamus Kompetensi --}}
+        @auth
+            @if (auth()->user()->is_active &&
+                (auth()->user()->hasRole('super_admin') ||
+                auth()->user()->hasRole('operator')))
+
+                <a href="{{ route('kompetensi.index') }}"
+                class="nav-link {{ request()->routeIs('kompetensi.*') ? 'active' : '' }}">
+
+                    <i class="bi bi-journal-bookmark me-2"></i>
+                    Kamus Kompetensi
+
+                </a>
+
+            @endif
+        @endauth
+
         <span class="nav-link disabled">
             <i class="bi bi-book me-2"></i>
             Master SKJ
         </span>
+
 
         <div class="menu-title">PENGEMBANGAN ASN</div>
 
