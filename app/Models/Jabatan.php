@@ -51,4 +51,13 @@ class Jabatan extends Model
             'jabatan_id'
         );
     }
+
+    // Jabatan dapat memiliki beberapa versi SKJ spesifik.
+    public function standarKompetensiJabatan(): HasMany
+    {
+        return $this->hasMany(
+            StandarKompetensiJabatan::class,
+            'jabatan_id'
+        );
+    }
 }

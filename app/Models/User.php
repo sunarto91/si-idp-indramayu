@@ -7,9 +7,10 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -32,7 +33,6 @@ class User extends Authenticatable
             'last_login_at' => 'datetime',
         ];
     }
-
 
     /**
      * Relasi pengguna dengan satu atau beberapa role.
@@ -57,4 +57,12 @@ class User extends Authenticatable
             ->exists();
     }
 
+    // Pengguna dapat menjadi verifikator beberapa SKJ.
+    public function skjDiverifikasi(): HasMany
+    {
+        return $this->hasMany(
+            StandarKompetensiJabatan::class,
+            'diverifikasi_oleh'
+        );
+    }
 }

@@ -43,4 +43,13 @@ class KelompokJabatan extends Model
     {
         return $this->hasMany(PemetaanLevelAsesmen::class);
     }
+
+    // Kelompok jabatan dapat memiliki beberapa SKJ referensi.
+    public function standarKompetensiJabatan(): HasMany
+    {
+        return $this->hasMany(
+            StandarKompetensiJabatan::class,
+            'kelompok_jabatan_id'
+        );
+    }
 }
