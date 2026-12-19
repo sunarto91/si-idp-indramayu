@@ -1,208 +1,220 @@
-
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
 
     <title>Login - SI-IDP Indramayu</title>
 
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
 
-    <style>
-        body {
-            background-color: #f1f5f9;
-            font-family: Arial, sans-serif;
-        }
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          rel="stylesheet">
 
-        .login-wrapper {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-        }
+    <link href="{{ asset('css/si-idp.css') }}"
+          rel="stylesheet">
 
-        .login-card {
-            border: none;
-            border-radius: 20px;
-            overflow: hidden;
-        }
-
-        .brand-panel {
-            background: linear-gradient(135deg, #123b60, #1764a4);
-            color: white;
-            padding: 50px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-
-        .form-panel {
-            padding: 50px;
-        }
-
-        .form-control {
-            padding: 12px;
-            border-radius: 8px;
-        }
-
-        .btn-login {
-            background-color: #1764a4;
-            color: white;
-            padding: 12px;
-            border-radius: 8px;
-        }
-
-        .btn-login:hover {
-            background-color: #123b60;
-            color: white;
-        }
-
-        @media (max-width: 767px) {
-            .brand-panel,
-            .form-panel {
-                padding: 30px;
-            }
-        }
-    </style>
 </head>
 
-<body>
+<body class="si-login-page">
 
-<div class="login-wrapper">
-    <div class="container py-4">
+    <div class="si-login-wrapper">
 
-        <div class="row justify-content-center">
-            <div class="col-lg-10 col-xl-9">
+        <div class="container py-4">
 
-                <div class="card login-card shadow-lg">
-                    <div class="row g-0">
+            <div class="row justify-content-center">
 
-                        <!-- Panel identitas aplikasi -->
-                        <div class="col-md-6 brand-panel">
+                <div class="col-lg-10 col-xl-9">
 
-                            <p class="text-uppercase mb-2">
-                                Pemerintah Kabupaten Indramayu
-                            </p>
+                    <div class="card si-login-card shadow-lg">
 
-                            <h1 class="display-4 fw-bold">
-                                SI-IDP
-                            </h1>
+                        <div class="row g-0">
 
-                            <h5>
-                                Sistem Informasi Individual
-                                Development Plan
-                            </h5>
+                            {{-- Panel identitas aplikasi --}}
+                            <div class="col-md-6 si-login-brand">
 
-                            <hr class="my-4">
+                                <div class="si-login-brand-content">
 
-                            <p>
-                                Pengembangan kompetensi ASN
-                                yang terencana, terarah,
-                                dan berkelanjutan.
-                            </p>
+                                    <div class="si-login-brand-icon"
+                                         aria-hidden="true">
 
-                            <small class="mt-4">
-                                Badan Kepegawaian dan
-                                Pengembangan Sumber Daya Manusia
-                            </small>
+                                        <i class="bi bi-bank"></i>
 
-                        </div>
+                                    </div>
 
-                        <!-- Panel formulir login -->
-                        <div class="col-md-6 form-panel bg-white">
+                                    <p class="si-login-government">
 
-                            <h3 class="fw-bold mb-2">
-                                Selamat Datang
-                            </h3>
+                                        Pemerintah Kabupaten Indramayu
 
-                            <p class="text-muted mb-4">
-                                Silakan masuk ke akun SI-IDP Anda.
-                            </p>
+                                    </p>
 
-                            <form action="{{ route('login.process') }}"
-                                  method="POST">
+                                    <h1 class="si-login-brand-title">
 
-                                @csrf
+                                        SI-IDP
 
-                                <!-- Email -->
-                                <div class="mb-3">
+                                    </h1>
 
-                                    <label for="email"
-                                           class="form-label">
-                                        Alamat Email
-                                    </label>
+                                    <h2 class="si-login-brand-subtitle">
 
-                                    <input
-                                        type="email"
-                                        id="email"
-                                        name="email"
-                                        class="form-control @error('email') is-invalid @enderror"
-                                        value="{{ old('email') }}"
-                                        placeholder="Masukkan email"
-                                        autocomplete="username"
-                                        required
-                                        autofocus>
+                                        Sistem Informasi Individual
+                                        Development Plan
 
-                                    @error('email')
-                                        <div class="invalid-feedback">
-                                            {{ $message }}
-                                        </div>
-                                    @enderror
+                                    </h2>
+
+                                    <hr class="si-login-brand-divider">
+
+                                    <p class="si-login-description">
+
+                                        Pengembangan kompetensi ASN
+                                        yang terencana, terarah,
+                                        dan berkelanjutan.
+
+                                    </p>
+
+                                    <small class="si-login-institution">
+
+                                        Badan Kepegawaian dan
+                                        Pengembangan Sumber Daya Manusia
+
+                                    </small>
 
                                 </div>
 
-                                <!-- Password -->
-                                <div class="mb-4">
+                                {{-- Aksen geometris --}}
+                                <div class="si-login-geometry"
+                                     aria-hidden="true">
 
-                                    <label for="password"
-                                           class="form-label">
-                                        Password
-                                    </label>
-
-                                    <input
-                                        type="password"
-                                        id="password"
-                                        name="password"
-                                        class="form-control @error('password') is-invalid @enderror"
-                                        placeholder="Masukkan password"
-                                        autocomplete="current-password"
-                                        required>
-
-                                    @error('password')
-                                        <div class="invalid-feedback">
-                                            {{ $message }}
-                                        </div>
-                                    @enderror
+                                    <span></span>
 
                                 </div>
 
-                                <!-- Tombol login -->
-                                <button type="submit"
-                                        class="btn btn-login w-100">
-                                    Masuk ke Sistem
-                                </button>
+                            </div>
 
-                            </form>
+                            {{-- Panel formulir --}}
+                            <div class="col-md-6 si-login-form-panel">
 
-                            <hr class="my-4">
+                                <h3 class="si-login-heading">
 
-                            <p class="text-center text-muted small mb-0">
-                                &copy; {{ date('Y') }}
-                                SI-IDP Kabupaten Indramayu
-                            </p>
+                                    Selamat Datang
+
+                                </h3>
+
+                                <p class="text-muted mb-4">
+
+                                    Silakan masuk ke akun SI-IDP Anda.
+
+                                </p>
+
+                                <form action="{{ route('login.process') }}"
+                                      method="POST">
+
+                                    @csrf
+
+                                    {{-- Email --}}
+                                    <div class="mb-3">
+
+                                        <label for="email"
+                                               class="form-label">
+
+                                            Alamat Email
+
+                                        </label>
+
+                                        <input
+                                            type="email"
+                                            id="email"
+                                            name="email"
+                                            class="form-control @error('email') is-invalid @enderror"
+                                            value="{{ old('email') }}"
+                                            placeholder="Masukkan email"
+                                            autocomplete="username"
+                                            required
+                                            autofocus>
+
+                                        @error('email')
+
+                                            <div class="invalid-feedback">
+
+                                                {{ $message }}
+
+                                            </div>
+
+                                        @enderror
+
+                                    </div>
+
+                                    {{-- Password --}}
+                                    <div class="mb-4">
+
+                                        <label for="password"
+                                               class="form-label">
+
+                                            Password
+
+                                        </label>
+
+                                        <input
+                                            type="password"
+                                            id="password"
+                                            name="password"
+                                            class="form-control @error('password') is-invalid @enderror"
+                                            placeholder="Masukkan password"
+                                            autocomplete="current-password"
+                                            required>
+
+                                        @error('password')
+
+                                            <div class="invalid-feedback">
+
+                                                {{ $message }}
+
+                                            </div>
+
+                                        @enderror
+
+                                    </div>
+
+                                    {{-- Tombol login --}}
+                                    <button type="submit"
+                                            class="btn btn-primary si-login-button w-100">
+
+                                        <i class="bi bi-box-arrow-in-right me-2"></i>
+
+                                        Masuk ke Sistem
+
+                                    </button>
+
+                                </form>
+
+                                <hr class="my-4">
+
+                                <p class="text-center text-muted small mb-0">
+
+                                    &copy; {{ date('Y') }}
+
+                                    SI-IDP Kabupaten Indramayu
+
+                                </p>
+
+                            </div>
 
                         </div>
 
                     </div>
+
                 </div>
 
             </div>
+
         </div>
 
     </div>
-</div>
 
 </body>
+
 </html>

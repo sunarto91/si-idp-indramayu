@@ -1,6 +1,11 @@
-<footer class="text-center text-muted small mt-auto pt-5 pb-2">
+<footer class="si-footer text-center text-muted small mt-auto">
 
-    &copy; {{ date('Y') }}
-    BKPSDM Kabupaten Indramayu
+    <div class="si-footer-inner">
+
+        &copy; {{ date('Y') }}
+
+        BKPSDM Kabupaten Indramayu
+
+    </div>
 
 </footer>

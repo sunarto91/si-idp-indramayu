@@ -12,66 +12,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
           rel="stylesheet">
 
-    <style>
-        body {
-            background-color: #f1f5f9;
-            font-family: Arial, sans-serif;
-        }
-
-        .navbar-custom {
-            background-color: #123b60;
-        }
-
-        .sidebar {
-            background-color: #173c5b;
-            padding: 20px 15px;
-        }
-
-        .sidebar .nav-link {
-            color: #dceaf6;
-            padding: 12px 15px;
-            margin-bottom: 5px;
-            border-radius: 8px;
-        }
-
-        .sidebar .nav-link:hover,
-        .sidebar .nav-link.active {
-            background-color: #315e83;
-            color: white;
-        }
-
-        .sidebar .nav-link.disabled {
-            color: #91b1cc;
-        }
-
-        .menu-title {
-            color: #91b1cc;
-            font-size: 11px;
-            letter-spacing: 1px;
-            padding: 10px 15px;
-        }
-
-        .main-content {
-            min-height: calc(100vh - 72px);
-        }
-
-        .stat-card,
-        .welcome-card {
-            border: none;
-            border-radius: 12px;
-        }
-
-        .stat-icon {
-            font-size: 28px;
-            color: #1764a4;
-        }
-
-        @media (min-width: 768px) {
-            .sidebar {
-                min-height: calc(100vh - 72px);
-            }
-        }
-    </style>
+    <link href="{{ asset('css/si-idp.css') }}"
+      rel="stylesheet">
 
     @stack('styles')
 

@@ -1,29 +1,62 @@
-<nav class="navbar navbar-dark navbar-custom px-4 py-3">
+<nav class="navbar navbar-custom si-navbar px-3 px-md-4 py-2"
+     aria-label="Navigasi utama">
 
-    <a class="navbar-brand" href="{{ route('dashboard') }}">
-        <i class="bi bi-bank me-2"></i>
-        SI-IDP Indramayu
-    </a>
+    <div class="container-fluid p-0 gap-3">
 
-    <div class="d-flex align-items-center gap-3">
+        {{-- Identitas aplikasi --}}
+        <a class="navbar-brand si-navbar-brand"
+           href="{{ route('dashboard') }}">
 
-        <span class="text-white small">
-            <i class="bi bi-person-circle me-1"></i>
-            {{ auth()->user()->name }}
-        </span>
+            <span class="si-navbar-symbol" aria-hidden="true">
+                <i class="bi bi-bank"></i>
+            </span>
 
-        <form action="{{ route('logout') }}" method="POST">
-            @csrf
+            <span class="si-navbar-identity">
 
-            <button type="submit"
-                    class="btn btn-outline-light btn-sm">
+                <span class="si-navbar-title">
+                    SI-IDP Indramayu
+                </span>
 
-                <i class="bi bi-box-arrow-right"></i>
-                Logout
+                <span class="si-navbar-subtitle">
+                    Individual Development Plan
+                </span>
 
-            </button>
+            </span>
 
-        </form>
+        </a>
+
+        {{-- Informasi pengguna dan logout --}}
+        <div class="si-navbar-actions">
+
+            <div class="si-navbar-user">
+
+                <span class="si-navbar-user-icon"
+                      aria-hidden="true">
+                    <i class="bi bi-person-circle"></i>
+                </span>
+
+                <span class="si-navbar-user-name">
+                    {{ auth()->user()->name }}
+                </span>
+
+            </div>
+
+            <form action="{{ route('logout') }}"
+                  method="POST">
+
+                @csrf
+
+                <button type="submit"
+                        class="btn btn-outline-primary btn-sm si-navbar-logout">
+
+                    <i class="bi bi-box-arrow-right me-1"></i>
+                    Logout
+
+                </button>
+
+            </form>
+
+        </div>
 
     </div>
 

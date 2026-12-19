@@ -1,0 +1,1139 @@
+/*
+|--------------------------------------------------------------------------
+| SI-IDP Kabupaten Indramayu
+| Corporate Geometric Theme
+|--------------------------------------------------------------------------
+*/
+
+/* =========================================================
+   1. DESIGN TOKENS
+   ========================================================= */
+
+:root {
+    --si-primary: #ae2424;
+    --si-primary-dark: #862020;
+    --si-primary-soft: #f8eaea;
+
+    --si-charcoal: #292929;
+    --si-dark-gray: #494949;
+    --si-muted: #666666;
+
+    --si-background: #f1f2f4;
+    --si-white: #ffffff;
+    --si-border: #dfe1e4;
+
+    --si-radius: 6px;
+    --si-navbar-height: 72px;
+
+    --si-font-family: "Inter", system-ui, -apple-system,
+        BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+
+    --si-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+
+    /* Bootstrap theme variables */
+
+    --bs-primary: #ae2424;
+    --bs-primary-rgb: 174, 36, 36;
+
+    --bs-primary-text-emphasis: #862020;
+    --bs-primary-bg-subtle: #f8eaea;
+    --bs-primary-border-subtle: #e5b8b8;
+
+    --bs-link-color: #ae2424;
+    --bs-link-color-rgb: 174, 36, 36;
+
+    --bs-link-hover-color: #862020;
+    --bs-link-hover-color-rgb: 134, 32, 32;
+
+    --bs-body-font-family: var(--si-font-family);
+    --bs-body-color: var(--si-charcoal);
+    --bs-border-radius: var(--si-radius);
+
+    --bs-focus-ring-color: rgba(174, 36, 36, 0.25);
+}
+
+/* =========================================================
+   2. GENERAL LAYOUT
+   ========================================================= */
+
+body {
+    background-color: var(--si-background);
+    color: var(--si-charcoal);
+    font-family: var(--si-font-family);
+}
+
+.main-content {
+    min-width: 0;
+    min-height: calc(100vh - var(--si-navbar-height));
+}
+
+/* =========================================================
+   3. NAVBAR CORPORATE GEOMETRIC
+   ========================================================= */
+
+.navbar-custom {
+    background-color: var(--si-white);
+    border-bottom: 3px solid var(--si-primary);
+}
+
+.si-navbar {
+    min-height: var(--si-navbar-height);
+    box-shadow: var(--si-shadow);
+}
+
+/* Identitas aplikasi */
+
+.si-navbar-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    color: var(--si-charcoal);
+    text-decoration: none;
+    white-space: normal;
+    max-width: 100%;
+}
+
+.si-navbar-brand:hover,
+.si-navbar-brand:focus {
+    color: var(--si-primary);
+}
+
+/* Aksen geometris */
+
+.si-navbar-symbol {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 52px;
+    height: 46px;
+    flex-shrink: 0;
+
+    background-color: var(--si-primary);
+    color: var(--si-white);
+
+    clip-path: polygon(
+        0 0,
+        100% 0,
+        86% 100%,
+        0 100%
+    );
+}
+
+.si-navbar-symbol::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 16px;
+    height: 46px;
+    background-color: var(--si-primary-dark);
+
+    clip-path: polygon(
+        100% 0,
+        100% 100%,
+        0 100%
+    );
+}
+
+.si-navbar-symbol i {
+    position: relative;
+    z-index: 1;
+    font-size: 24px;
+}
+
+/* Judul dan subjudul */
+
+.si-navbar-identity {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.si-navbar-title {
+    color: var(--si-charcoal);
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: 0.2px;
+}
+
+.si-navbar-subtitle {
+    color: var(--si-muted);
+    font-size: 11px;
+    font-weight: 400;
+}
+
+/* Informasi pengguna */
+
+.si-navbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-width: 0;
+}
+
+.si-navbar-user {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.si-navbar-user-icon {
+    color: var(--si-primary);
+    font-size: 25px;
+    line-height: 1;
+}
+
+.si-navbar-user-name {
+    color: var(--si-charcoal);
+    font-size: 13px;
+    font-weight: 500;
+    max-width: 220px;
+    overflow-wrap: anywhere;
+}
+
+/* Tombol logout */
+
+.si-navbar-logout {
+    font-weight: 500;
+    padding: 7px 12px;
+    white-space: nowrap;
+}
+
+/* Responsivitas navbar */
+
+@media (max-width: 575.98px) {
+
+    .si-navbar-title {
+        font-size: 17px;
+    }
+
+    .si-navbar-subtitle {
+        font-size: 10px;
+    }
+
+    .si-navbar-actions {
+        width: 100%;
+        justify-content: space-between;
+        padding-top: 8px;
+        border-top: 1px solid var(--si-border);
+    }
+
+    .si-navbar-user-name {
+        max-width: none;
+    }
+}
+
+/*
+ * Kompatibilitas sementara dengan navbar existing.
+ * Akan disempurnakan saat redesign navbar.
+ */
+.navbar-custom.navbar-dark {
+    background-color: var(--si-charcoal);
+}
+
+/* =========================================================
+   4. SIDEBAR CORPORATE GEOMETRIC
+   ========================================================= */
+
+.sidebar {
+    background-color: var(--si-charcoal);
+    padding: 18px 12px;
+}
+
+.si-sidebar {
+    min-width: 0;
+}
+
+/* Geometric heading */
+
+.si-sidebar-heading {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 12px;
+    margin-bottom: 15px;
+
+    background-color: #353535;
+    border-radius: var(--si-radius);
+    overflow: hidden;
+}
+
+.si-sidebar-heading::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+
+    background-color: #bdbdbd;
+
+    clip-path: polygon(
+        75% 0,
+        78% 0,
+        59% 100%,
+        56% 100%
+    );
+}
+
+.si-sidebar-heading::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+
+    background-color: var(--si-primary);
+
+    clip-path: polygon(
+        81% 0,
+        100% 0,
+        100% 100%,
+        62% 100%
+    );
+}
+
+.si-sidebar-heading span {
+    position: relative;
+    z-index: 1;
+
+    color: var(--si-white);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+}
+
+/* Navigation links */
+
+.sidebar .nav-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 11px 12px;
+    margin-bottom: 4px;
+
+    border-radius: var(--si-radius);
+
+    color: #e7e7e7;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.sidebar .nav-link i {
+    flex-shrink: 0;
+    width: 18px;
+    font-size: 16px;
+    text-align: center;
+}
+
+.sidebar .nav-link span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Hover state */
+
+.sidebar .nav-link:not(.disabled):hover {
+    color: var(--si-white);
+    background-color: var(--si-dark-gray);
+}
+
+/* Active state */
+
+.sidebar .nav-link.active,
+.sidebar .nav-link.active:hover {
+    color: var(--si-white);
+    background-color: var(--si-primary);
+}
+
+.sidebar .nav-link.active::before {
+    content: "";
+    position: absolute;
+    top: 7px;
+    bottom: 7px;
+    left: 0;
+    width: 3px;
+
+    background-color: #ffffff;
+    border-radius: 0 2px 2px 0;
+}
+
+/* Keyboard focus */
+
+.sidebar .nav-link:focus-visible {
+    outline: 2px solid var(--si-white);
+    outline-offset: 2px;
+}
+
+/* Disabled state */
+
+.sidebar .nav-link.disabled {
+    color: #aaaaaa;
+    cursor: default;
+}
+
+/* Group headings */
+
+.menu-title {
+    margin-top: 10px;
+    padding: 13px 12px 7px;
+
+    color: #bdbdbd;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+
+    border-top: 1px solid #454545;
+}
+
+/* Mobile navigation toggle */
+
+.si-sidebar-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    padding: 10px 14px;
+
+    color: var(--si-white);
+    border: 1px solid #777777;
+    border-radius: var(--si-radius);
+}
+
+.si-sidebar-toggle:hover,
+.si-sidebar-toggle:active {
+    color: var(--si-white);
+    background-color: var(--si-dark-gray);
+    border-color: #aaaaaa;
+}
+
+.si-sidebar-toggle:focus-visible {
+    outline: 2px solid var(--si-white);
+    outline-offset: 2px;
+}
+
+.si-sidebar-toggle[aria-expanded="true"]
+.si-sidebar-chevron {
+    transform: rotate(180deg);
+}
+
+/* Mobile layout */
+
+@media (max-width: 767.98px) {
+
+    .sidebar {
+        padding: 12px 15px;
+        min-height: auto;
+    }
+
+    .si-sidebar-menu {
+        margin-top: 15px;
+    }
+}
+
+/* =========================================================
+   5. CARD AND STATISTICS
+   ========================================================= */
+
+.card {
+    --bs-card-border-color: var(--si-border);
+    --bs-card-border-radius: var(--si-radius);
+}
+
+.stat-card,
+.welcome-card {
+    border: 1px solid var(--si-border);
+    border-radius: var(--si-radius);
+}
+
+.stat-card {
+    border-top: 3px solid var(--si-primary);
+}
+
+.stat-icon {
+    font-size: 28px;
+    color: var(--si-primary);
+}
+
+.welcome-card {
+    border-left: 4px solid var(--si-primary);
+}
+
+/* =========================================================
+   6. PRIMARY BUTTON
+   ========================================================= */
+
+.btn-primary {
+    --bs-btn-color: #ffffff;
+    --bs-btn-bg: var(--si-primary);
+    --bs-btn-border-color: var(--si-primary);
+
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: var(--si-primary-dark);
+    --bs-btn-hover-border-color: var(--si-primary-dark);
+
+    --bs-btn-focus-shadow-rgb: 174, 36, 36;
+
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: var(--si-primary-dark);
+    --bs-btn-active-border-color: var(--si-primary-dark);
+
+    --bs-btn-disabled-color: #ffffff;
+    --bs-btn-disabled-bg: var(--si-primary);
+    --bs-btn-disabled-border-color: var(--si-primary);
+}
+
+/* =========================================================
+   7. OUTLINE PRIMARY BUTTON
+   ========================================================= */
+
+.btn-outline-primary {
+    --bs-btn-color: var(--si-primary);
+    --bs-btn-border-color: var(--si-primary);
+
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: var(--si-primary);
+    --bs-btn-hover-border-color: var(--si-primary);
+
+    --bs-btn-focus-shadow-rgb: 174, 36, 36;
+
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: var(--si-primary-dark);
+    --bs-btn-active-border-color: var(--si-primary-dark);
+
+    --bs-btn-disabled-color: var(--si-primary);
+    --bs-btn-disabled-bg: transparent;
+    --bs-btn-disabled-border-color: var(--si-primary);
+}
+
+/* =========================================================
+   8. FORM COMPONENTS
+   ========================================================= */
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #c66d6d;
+    box-shadow: 0 0 0 0.25rem rgba(174, 36, 36, 0.15);
+}
+
+.form-label {
+    font-weight: 500;
+}
+
+/* =========================================================
+   9. PAGINATION
+   ========================================================= */
+
+.pagination {
+    --bs-pagination-color: var(--si-primary);
+
+    --bs-pagination-hover-color: var(--si-primary-dark);
+    --bs-pagination-hover-bg: var(--si-primary-soft);
+
+    --bs-pagination-focus-color: var(--si-primary-dark);
+    --bs-pagination-focus-bg: var(--si-primary-soft);
+    --bs-pagination-focus-box-shadow:
+        0 0 0 0.2rem rgba(174, 36, 36, 0.15);
+
+    --bs-pagination-active-color: #ffffff;
+    --bs-pagination-active-bg: var(--si-primary);
+    --bs-pagination-active-border-color: var(--si-primary);
+}
+
+/* =========================================================
+   10. RESPONSIVE LAYOUT
+   ========================================================= */
+
+@media (min-width: 768px) {
+    .sidebar {
+        min-height: calc(
+            100vh - var(--si-navbar-height)
+        );
+    }
+}
+
+/* =========================================================
+   11. DASHBOARD CORPORATE GEOMETRIC
+   ========================================================= */
+
+/* Page heading */
+
+.si-page-heading h3 {
+    color: var(--si-charcoal);
+    font-size: 27px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+}
+
+/* Welcome banner */
+
+.si-dashboard-hero {
+    position: relative;
+    min-height: 170px;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.si-hero-content {
+    position: relative;
+    z-index: 1;
+
+    width: 66%;
+    padding: 30px;
+}
+
+.si-hero-title {
+    margin-bottom: 12px;
+
+    color: var(--si-charcoal);
+    font-size: 25px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+/* Geometric artwork */
+
+.si-hero-art {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+
+    width: 34%;
+    pointer-events: none;
+}
+
+.si-hero-art::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background-color: var(--si-charcoal);
+
+    clip-path: polygon(
+        0 0,
+        36% 0,
+        0 40%
+    );
+}
+
+.si-hero-art::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background-color: var(--si-primary);
+
+    clip-path: polygon(
+        40% 0,
+        100% 0,
+        100% 100%,
+        68% 100%,
+        3% 45%
+    );
+}
+
+.si-hero-art span {
+    position: absolute;
+    inset: 0;
+
+    background-color: var(--si-dark-gray);
+
+    clip-path: polygon(
+        0 52%,
+        63% 100%,
+        0 100%
+    );
+}
+
+/* Statistics cards */
+
+.si-dashboard-stat {
+    height: 100%;
+    min-height: 145px;
+}
+
+.si-stat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    margin-bottom: 16px;
+}
+
+.si-stat-label {
+    color: var(--si-muted);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.si-stat-icon-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 42px;
+    height: 42px;
+
+    background-color: var(--si-primary-soft);
+    color: var(--si-primary);
+
+    border-radius: var(--si-radius);
+    font-size: 22px;
+}
+
+.si-stat-value {
+    color: var(--si-charcoal);
+    font-size: 30px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+/* System information */
+
+.si-information-card {
+    border-top: 3px solid var(--si-charcoal);
+}
+
+.si-information-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    padding: 11px 0;
+    border-bottom: 1px solid var(--si-border);
+
+    font-size: 14px;
+}
+
+.si-information-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.si-information-item i {
+    flex-shrink: 0;
+}
+
+/* Responsive hero banner */
+
+@media (max-width: 767.98px) {
+
+    .si-hero-content {
+        width: 100%;
+        padding: 24px 24px 80px;
+    }
+
+    .si-hero-art {
+        top: auto;
+        bottom: 0;
+
+        width: 100%;
+        height: 52px;
+    }
+
+    .si-hero-title {
+        font-size: 22px;
+    }
+
+    .si-page-heading h3 {
+        font-size: 24px;
+    }
+}
+/* =========================================================
+   12. LOGIN CORPORATE GEOMETRIC
+   ========================================================= */
+
+/* Login page layout */
+
+.si-login-page {
+    background-color: var(--si-background);
+}
+
+.si-login-wrapper {
+    min-height: 100vh;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.si-login-card {
+    border: none;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+/* Brand panel */
+
+.si-login-brand {
+    position: relative;
+    min-height: 490px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    background-color: var(--si-charcoal);
+    color: var(--si-white);
+
+    padding: 42px 38px 145px;
+
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.si-login-brand-content {
+    position: relative;
+    z-index: 1;
+}
+
+.si-login-brand-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 52px;
+    height: 52px;
+
+    margin-bottom: 20px;
+
+    background-color: var(--si-primary);
+    color: var(--si-white);
+
+    font-size: 25px;
+
+    clip-path: polygon(
+        0 0,
+        100% 0,
+        85% 100%,
+        0 100%
+    );
+}
+
+.si-login-government {
+    color: #e0e0e0;
+
+    font-size: 11px;
+    font-weight: 600;
+
+    text-transform: uppercase;
+    letter-spacing: 1px;
+
+    margin-bottom: 10px;
+}
+
+.si-login-brand-title {
+    color: var(--si-white);
+    font-size: 52px;
+    font-weight: 700;
+    letter-spacing: 1px;
+
+    margin-bottom: 6px;
+}
+
+.si-login-brand-subtitle {
+    color: var(--si-white);
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.si-login-brand-divider {
+    border-color: #bdbdbd;
+    opacity: 0.5;
+
+    margin: 22px 0;
+}
+
+.si-login-description {
+    color: #dddddd;
+
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.si-login-institution {
+    display: block;
+    color: #c7c7c7;
+
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* Geometric artwork */
+
+.si-login-geometry {
+    position: absolute;
+
+    right: 0;
+    bottom: 0;
+    left: 0;
+
+    height: 120px;
+
+    pointer-events: none;
+}
+
+.si-login-geometry::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background-color: var(--si-primary);
+
+    clip-path: polygon(
+        0 35%,
+        28% 100%,
+        0 100%
+    );
+}
+
+.si-login-geometry::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background-color: var(--si-primary);
+
+    clip-path: polygon(
+        20% 0,
+        100% 0,
+        100% 100%,
+        45% 100%
+    );
+}
+
+.si-login-geometry span {
+    position: absolute;
+    inset: 0;
+
+    background-color: var(--si-dark-gray);
+
+    clip-path: polygon(
+        0 0,
+        15% 0,
+        40% 100%,
+        33% 100%,
+        0 25%
+    );
+}
+
+/* Form panel */
+
+.si-login-form-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    padding: 42px 38px;
+
+    background-color: var(--si-white);
+}
+
+.si-login-heading {
+    color: var(--si-charcoal);
+
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+
+    margin-bottom: 8px;
+}
+
+.si-login-form-panel .form-control {
+    padding: 12px 14px;
+    border-radius: var(--si-radius);
+}
+
+.si-login-button {
+    padding: 12px 16px;
+    font-weight: 600;
+    border-radius: var(--si-radius);
+}
+
+/* Responsive login */
+
+@media (max-width: 767.98px) {
+
+    .si-login-brand {
+        min-height: auto;
+        padding: 28px 25px 90px;
+    }
+
+    .si-login-geometry {
+        height: 65px;
+    }
+
+    .si-login-brand-title {
+        font-size: 42px;
+    }
+
+    .si-login-brand-subtitle {
+        font-size: 15px;
+    }
+
+    .si-login-form-panel {
+        padding: 30px 25px;
+    }
+
+    .si-login-heading {
+        font-size: 24px;
+    }
+}
+/* =========================================================
+   13. SHARED MODULE COMPONENTS
+   ========================================================= */
+
+/* Page headings */
+
+
+/* Card header */
+
+.main-content .card-header {
+    border-bottom-color: var(--si-border);
+    font-weight: 600;
+}
+
+/* Tables */
+
+.main-content .table {
+    --bs-table-border-color: var(--si-border);
+    --bs-table-hover-bg: #f5f5f5;
+}
+
+.main-content .table thead th {
+    font-size: 13px;
+    font-weight: 600;
+    vertical-align: middle;
+}
+
+.main-content .table tbody td {
+    vertical-align: middle;
+}
+
+/* Secondary button */
+
+.btn-secondary {
+    --bs-btn-color: #ffffff;
+    --bs-btn-bg: var(--si-charcoal);
+    --bs-btn-border-color: var(--si-charcoal);
+
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: var(--si-dark-gray);
+    --bs-btn-hover-border-color: var(--si-dark-gray);
+
+    --bs-btn-focus-shadow-rgb: 73, 73, 73;
+
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: var(--si-dark-gray);
+    --bs-btn-active-border-color: var(--si-dark-gray);
+
+    --bs-btn-disabled-color: #ffffff;
+    --bs-btn-disabled-bg: var(--si-charcoal);
+    --bs-btn-disabled-border-color: var(--si-charcoal);
+}
+
+/* Outline secondary button */
+
+.btn-outline-secondary {
+    --bs-btn-color: var(--si-dark-gray);
+    --bs-btn-border-color: var(--si-dark-gray);
+
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: var(--si-charcoal);
+    --bs-btn-hover-border-color: var(--si-charcoal);
+
+    --bs-btn-focus-shadow-rgb: 73, 73, 73;
+
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: var(--si-charcoal);
+    --bs-btn-active-border-color: var(--si-charcoal);
+
+    --bs-btn-disabled-color: var(--si-dark-gray);
+    --bs-btn-disabled-border-color: var(--si-dark-gray);
+}
+
+/* Breadcrumb */
+
+.breadcrumb {
+    --bs-breadcrumb-divider-color: var(--si-muted);
+    --bs-breadcrumb-item-active-color: var(--si-muted);
+}
+
+.breadcrumb a {
+    color: var(--si-primary);
+    text-decoration: none;
+}
+
+.breadcrumb a:hover {
+    color: var(--si-primary-dark);
+    text-decoration: underline;
+}
+
+/* Dropdown */
+
+.dropdown-menu {
+    --bs-dropdown-link-active-color: #ffffff;
+    --bs-dropdown-link-active-bg: var(--si-primary);
+}
+
+/* Navigation pills */
+
+.nav-pills {
+    --bs-nav-pills-link-active-bg: var(--si-primary);
+}
+
+/* Radio button and checkbox */
+
+.form-check-input:checked {
+    background-color: var(--si-primary);
+    border-color: var(--si-primary);
+}
+
+.form-check-input:focus {
+    border-color: #c66d6d;
+    box-shadow: 0 0 0 0.25rem
+        rgba(174, 36, 36, 0.15);
+}
+/* =========================================================
+   14. FOOTER
+   ========================================================= */
+
+.si-footer {
+    padding: 32px 0 10px;
+}
+
+.si-footer-inner {
+    position: relative;
+
+    padding-top: 18px;
+
+    border-top: 1px solid var(--si-border);
+
+    font-size: 12px;
+    color: var(--si-muted);
+}
+
+.si-footer-inner::before {
+    content: "";
+    position: absolute;
+
+    top: -2px;
+    left: 50%;
+
+    width: 48px;
+    height: 3px;
+
+    transform: translateX(-50%);
+
+    background-color: var(--si-primary);
+}
