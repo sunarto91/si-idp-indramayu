@@ -127,7 +127,7 @@ class StandarKompetensiJabatanSeeder extends Seeder
             'standar_kompetensi_jabatan' => [
                 'required',
                 'array',
-                'size:11',
+                'min:'.count(self::KODE_KELOMPOK),
             ],
             $prefix.'kode' => [
                 'required',
@@ -147,7 +147,7 @@ class StandarKompetensiJabatanSeeder extends Seeder
             $prefix.'kode_kelompok_jabatan' => [
                 'required',
                 'string',
-                'distinct',
+                'in:'.implode(',', self::KODE_KELOMPOK),
             ],
             $prefix.'jenjang' => [
                 'required',
@@ -157,7 +157,8 @@ class StandarKompetensiJabatanSeeder extends Seeder
             $prefix.'versi' => [
                 'required',
                 'integer',
-                'in:1',
+                'min:1',
+                'max:4294967295',
             ],
             $prefix.'sumber_regulasi' => [
                 'required',
@@ -206,9 +207,11 @@ class StandarKompetensiJabatanSeeder extends Seeder
             ],
         ])->validate();
 
-        $kodeAktual = array_column(
-            $data['standar_kompetensi_jabatan'],
-            'kode_kelompok_jabatan'
+        $kodeAktual = array_unique(
+            array_column(
+                $data['standar_kompetensi_jabatan'],
+                'kode_kelompok_jabatan'
+            )
         );
 
         $kodeWajib = self::KODE_KELOMPOK;
@@ -221,7 +224,38 @@ class StandarKompetensiJabatanSeeder extends Seeder
                 'Daftar kelompok jabatan pada JSON tidak sesuai.'
             );
         }
+        // Memastikan kombinasi kelompok, jenjang, dan versi SKJ unik.
+        $daftarVersi = [];
 
+        foreach ($data['standar_kompetensi_jabatan'] as $item) {
+            $kodeKelompok = $item['kode_kelompok_jabatan'];
+            $jenjang = mb_strtolower(trim($item['jenjang']));
+            $versi = (int) $item['versi'];
+
+            if (isset($daftarVersi[$kodeKelompok][$jenjang][$versi])) {
+                throw new RuntimeException(
+                    'Duplikasi versi SKJ untuk kelompok '
+                    .$kodeKelompok
+                    .' jenjang '.$item['jenjang']
+                    .' versi '.$versi.'.'
+                );
+            }
+
+            $daftarVersi[$kodeKelompok][$jenjang][$versi] = true;
+        }
+
+        // Setiap kelompok dan jenjang wajib memiliki versi awal.
+        foreach ($daftarVersi as $kodeKelompok => $daftarJenjang) {
+            foreach ($daftarJenjang as $jenjang => $versions) {
+                if (! isset($versions[1])) {
+                    throw new RuntimeException(
+                        'SKJ versi awal tidak tersedia untuk kelompok '
+                        .$kodeKelompok
+                        .' jenjang '.$jenjang.'.'
+                    );
+                }
+            }
+        }
         foreach ($data['standar_kompetensi_jabatan'] as $item) {
             if ($item['is_active'] !== false) {
                 throw new RuntimeException(

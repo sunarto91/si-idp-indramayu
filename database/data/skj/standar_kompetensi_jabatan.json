@@ -1,9 +1,9 @@
 {
-  "metadata": {
-    "versi": "1.0",
+"metadata": {
+    "versi": "1.1",
     "cakupan": "Manajerial dan sosial kultural",
     "status": "draft"
-  },
+},
   "standar_kompetensi_jabatan": [
     {
       "kode": "REF-JPT-PRATAMA-2026-V1",
@@ -217,6 +217,59 @@
         }
       ]
     },
+    {
+    "kode": "REF-PELAKSANA-2025-V2",
+    "nama": "SKJ Referensi Pelaksana",
+    "jenis_standar": "referensi",
+    "kode_kelompok_jabatan": "PELAKSANA",
+    "jenjang": "Pelaksana",
+    "versi": 2,
+    "sumber_regulasi": "KepmenPANRB Nomor SKJ.01 Tahun 2025 jo. SKJ.04 Tahun 2025",
+    "referensi_lampiran": "Lampiran IV, halaman PDF 223–225; Lampiran V, halaman PDF 226 (KepmenPANRB Nomor SKJ.01 Tahun 2025)",
+    "tanggal_berlaku": "2025-02-10",
+    "tanggal_berakhir": null,
+    "status_verifikasi": "draft",
+    "is_active": false,
+    "keterangan": "Referensi manajerial dan sosial kultural; Lampiran IV dan V SKJ.01 Tahun 2025 tidak diubah oleh SKJ.04 Tahun 2025. Verifikasi keberlakuan dan SKJ lokal sebelum aktivasi.",
+    "detail": [
+        {
+            "kode_kompetensi": "M.01",
+            "level": 1
+        },
+        {
+            "kode_kompetensi": "M.02",
+            "level": 1
+        },
+        {
+            "kode_kompetensi": "M.03",
+            "level": 1
+        },
+        {
+            "kode_kompetensi": "M.04",
+            "level": 1
+        },
+        {
+            "kode_kompetensi": "M.05",
+            "level": 1
+        },
+        {
+            "kode_kompetensi": "M.06",
+            "level": 1
+        },
+        {
+            "kode_kompetensi": "M.07",
+            "level": 1
+        },
+        {
+            "kode_kompetensi": "M.08",
+            "level": 1
+        },
+        {
+            "kode_kompetensi": "SK.01",
+            "level": 1
+        }
+    ]
+},
     {
       "kode": "REF-JF-AHLI-UTAMA-2017-V1",
       "nama": "SKJ Referensi JF Ahli Utama",
