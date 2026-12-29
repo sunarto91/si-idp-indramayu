@@ -8,6 +8,7 @@ use App\Http\Controllers\OpdController;
 use App\Http\Controllers\OpdExportController;
 use App\Http\Controllers\OpdImportController;
 use App\Http\Controllers\PnsController;
+use App\Http\Controllers\SkjController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -169,6 +170,29 @@ Route::middleware(['auth', 'active.user'])->group(function () {
                 KompetensiController::class,
                 'show',
             ])->name('kompetensi.show');
+
+        });
+    /*
+    |--------------------------------------------------------------------------
+    | Master SKJ — Super Admin dan Operator
+    |--------------------------------------------------------------------------
+    */
+
+    Route::middleware('role:super_admin,operator')
+        ->group(function () {
+
+            // Menampilkan daftar standar kompetensi jabatan.
+            Route::get('/skj', [
+                SkjController::class,
+                'index',
+            ])->name('skj.index');
+
+            // Menampilkan detail dan riwayat versi SKJ.
+            Route::get('/skj/{skj}', [
+                SkjController::class,
+                'show',
+            ])->whereNumber('skj')
+                ->name('skj.show');
 
         });
 

@@ -71,12 +71,15 @@
 
             </a>
 
-            {{-- Kamus Kompetensi --}}
+
+
+            {{-- Kamus Kompetensi dan Master SKJ --}}
             @auth
                 @if (auth()->user()->is_active &&
                     (auth()->user()->hasRole('super_admin') ||
                     auth()->user()->hasRole('operator')))
 
+                    {{-- Kamus Kompetensi --}}
                     <a class="nav-link {{ request()->routeIs('kompetensi.*') ? 'active' : '' }}"
                        href="{{ route('kompetensi.index') }}">
 
@@ -85,21 +88,25 @@
 
                     </a>
 
+                    {{-- Master SKJ --}}
+                    <a class="nav-link {{ request()->routeIs('skj.*') ? 'active' : '' }}"
+                       href="{{ route('skj.index') }}"
+                       @if (request()->routeIs('skj.index'))
+                           aria-current="page"
+                       @endif>
+
+                        <i class="bi bi-book"></i>
+                        <span>Master SKJ</span>
+
+                    </a>
+
                 @endif
             @endauth
-
-            {{-- Master SKJ --}}
-            <span class="nav-link disabled"
-                  aria-disabled="true">
-
-                <i class="bi bi-book"></i>
-                <span>Master SKJ</span>
-
-            </span>
 
             <div class="menu-title">
                 PENGEMBANGAN ASN
             </div>
+
 
             <span class="nav-link disabled"
                   aria-disabled="true">
